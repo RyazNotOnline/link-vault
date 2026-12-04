@@ -1,0 +1,190 @@
+(() => {
+  const $ = selector => document.querySelector(selector);
+  const loginView = $("#login-view");
+  const dashboardView = $("#dashboard-view");
+  const loginForm = $("#login-form");
+  const loginMessage = $("#login-message");
+  const form = $("#link-form");
+  const formMessage = $("#form-message");
+  const list = $("#links-list");
+  let client;
+  let currentLinks = [];
+
+  function message(node, text, type = "") {
+    node.textContent = text;
+    node.className = "message" + (type ? " " + type : "");
+  }
+  function setView(isAdmin) {
+    loginView.hidden = isAdmin;
+    dashboardView.hidden = !isAdmin;
+  }
+  function resetForm() {
+    form.reset();
+    $("#link-id").value = "";
+    $("#link-icon").value = "🔗";
+    $("#link-order").value = "0";
+    $("#link-active").checked = true;
+    $("#form-heading").textContent = "Add a link";
+    $("#save-button").textContent = "Save link ↗";
+    $("#cancel-edit").hidden = true;
+    message(formMessage, "");
+  }
+  function renderLinks() {
+    list.replaceChildren();
+    if (!currentLinks.length) {
+      const empty = document.createElement("p");
+      empty.className = "muted";
+      empty.textContent = "No links yet. Add your first one using the editor.";
+      list.append(empty);
+    }
+    currentLinks.forEach(link => {
+      const row = document.createElement("article");
+      row.className = "link-row";
+      const icon = document.createElement("span");
+      icon.className = "link-icon";
+      icon.textContent = link.icon || "🔗";
+      const meta = document.createElement("div");
+      meta.className = "link-meta";
+      const title = document.createElement("strong");
+      title.textContent = link.title || "";
+      const url = document.createElement("small");
+      url.textContent = link.url || "";
+      const status = document.createElement("span");
+      status.className = "status" + (link.is_active ? "" : " hidden");
+      status.textContent = link.is_active ? "Published" : "Hidden";
+      meta.append(title, url, status);
+      const actions = document.createElement("div");
+      actions.className = "row-actions";
+      const edit = document.createElement("button");
+      edit.type = "button";
+      edit.textContent = "Edit";
+      edit.addEventListener("click", () => fillForm(link));
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.textContent = "Delete";
+      remove.addEventListener("click", () => deleteLink(link));
+      actions.append(edit, remove);
+      row.append(icon, meta, actions);
+      list.append(row);
+    });
+    $("#total-count").textContent = currentLinks.length;
+    $("#published-count").textContent = currentLinks.filter(x => x.is_active).length;
+    $("#hidden-count").textContent = currentLinks.filter(x => !x.is_active).length;
+  }
+  function fillForm(link) {
+    $("#link-id").value = link.id;
+    $("#link-title").value = link.title || "";
+    $("#link-url").value = link.url || "";
+    $("#link-description").value = link.description || "";
+    $("#link-icon").value = link.icon || "🔗";
+    $("#link-order").value = link.sort_order ?? 0;
+    $("#link-featured").checked = Boolean(link.featured);
+    $("#link-active").checked = Boolean(link.is_active);
+    $("#form-heading").textContent = "Edit link";
+    $("#save-button").textContent = "Update link ↗";
+    $("#cancel-edit").hidden = false;
+    message(formMessage, "Editing " + (link.title || "link"));
+    $("#link-title").focus();
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+  async function loadLinks() {
+    message($("#dashboard-message"), "Refreshing collection…");
+    const {data,error} = await client.from("links").select("*").order("sort_order",{ascending:true}).order("created_at",{ascending:false});
+    if (error) {
+      message($("#dashboard-message"), "Couldn't load links: " + error.message, "error");
+      return;
+    }
+    currentLinks = data || [];
+    renderLinks();
+    message($("#dashboard-message"), "Collection is up to date.", "success");
+  }
+  async function deleteLink(link) {
+    if (!window.confirm('Delete "' + (link.title || "this link") + '"? This cannot be undone.')) return;
+    const {error} = await client.from("links").delete().eq("id",link.id);
+    if (error) {
+      message($("#dashboard-message"), "Delete failed: " + error.message, "error");
+      return;
+    }
+    if ($("#link-id").value === link.id) resetForm();
+    await loadLinks();
+    message($("#dashboard-message"), "Link deleted.", "success");
+  }
+  async function verifyAdmin(session) {
+    if (!session) { setView(false); return; }
+    const {data,error} = await client.rpc("is_admin");
+    if (error || data !== true) {
+      await client.auth.signOut();
+      setView(false);
+      message(loginMessage, error ? "Couldn't verify admin access: " + error.message : "This account isn't authorized for the admin dashboard.", "error");
+      return;
+    }
+    setView(true);
+    await loadLinks();
+  }
+
+  loginForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = loginForm.querySelector('button[type="submit"]');
+    button.disabled = true;
+    message(loginMessage, "Signing in…");
+    const {data,error} = await client.auth.signInWithPassword({
+      email:$("#email").value.trim(),
+      password:$("#password").value
+    });
+    button.disabled = false;
+    if (error) { message(loginMessage,error.message,"error"); return; }
+    await verifyAdmin(data.session);
+  });
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const id = $("#link-id").value;
+    const payload = {
+      title:$("#link-title").value.trim(),
+      url:$("#link-url").value.trim(),
+      description:$("#link-description").value.trim(),
+      icon:$("#link-icon").value.trim() || "🔗",
+      sort_order:Number.parseInt($("#link-order").value,10) || 0,
+      featured:$("#link-featured").checked,
+      is_active:$("#link-active").checked,
+      updated_at:new Date().toISOString()
+    };
+    const button = $("#save-button");
+    button.disabled = true;
+    message(formMessage,id ? "Updating link…" : "Adding link…");
+    const result = id
+      ? await client.from("links").update(payload).eq("id",id)
+      : await client.from("links").insert(payload);
+    button.disabled = false;
+    if (result.error) { message(formMessage,"Save failed: " + result.error.message,"error"); return; }
+    resetForm();
+    await loadLinks();
+    message(formMessage,id ? "Link updated." : "Link added.","success");
+  });
+
+  $("#cancel-edit").addEventListener("click",resetForm);
+  $("#refresh-button").addEventListener("click",loadLinks);
+  $("#signout-button").addEventListener("click",async () => {
+    await client.auth.signOut();
+    currentLinks = [];
+    renderLinks();
+    setView(false);
+    message(loginMessage,"Signed out.","success");
+  });
+
+  function start() {
+    if (!window.supabase || !window.LINKVAULT_SUPABASE_URL || !window.LINKVAULT_SUPABASE_KEY) {
+      message(loginMessage,"Supabase configuration couldn't be loaded. Refresh the page or check the project settings.","error");
+      return;
+    }
+    client = window.supabase.createClient(window.LINKVAULT_SUPABASE_URL,window.LINKVAULT_SUPABASE_KEY);
+    client.auth.getSession().then(({data,error}) => {
+      if (error) message(loginMessage,error.message,"error");
+      verifyAdmin(data?.session || null);
+    });
+    client.auth.onAuthStateChange((_event,session) => {
+      if (!session) setView(false);
+    });
+  }
+  start();
+})();
