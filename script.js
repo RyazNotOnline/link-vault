@@ -1,31 +1,10 @@
 /* LINKVAULT
-   Public links are loaded from Supabase so the owner can manage them
-   through the private admin dashboard. The local array is a safe fallback
-   if the database is temporarily unavailable.
+   The public collection is sourced from Supabase.
+   If the database is unavailable, show an explicit unavailable state
+   rather than presenting an outdated hardcoded collection.
 */
-let LINKS = [
-  {
-    name: "Achroma 1",
-    description: "Achroma homepage — access point 1.",
-    url: "https://worldhistory32749.z13.web.core.windows.net/",
-    featured: false,
-    icon: "A"
-  },
-  {
-    name: "Achroma 2",
-    description: "Achroma homepage — access point 2.",
-    url: "https://speech21031.z13.web.core.windows.net/",
-    featured: false,
-    icon: "A"
-  },
-  {
-    name: "Achroma 3",
-    description: "Achroma homepage — access point 3.",
-    url: "https://robotics58512.z13.web.core.windows.net/",
-    featured: false,
-    icon: "A"
-  }
-];
+let LINKS = [];
+let collectionStatus = "loading";
 
 async function loadLinksFromSupabase() {
   try {
@@ -59,11 +38,14 @@ async function loadLinksFromSupabase() {
       sortOrder: link.sort_order ?? 0,
       createdAt: link.created_at
     }));
-
+    collectionStatus = "ready";
     renderLinks();
   } catch (error) {
-    console.warn("Link Vault could not load its Supabase collection; using fallback links.", error);
-    showToast("Using saved collection — live sync unavailable");
+    console.warn("Link Vault could not load its Supabase collection.", error);
+    LINKS = [];
+    collectionStatus = "unavailable";
+    renderLinks();
+    showToast("Collection unavailable — try again later");
   }
 }
 
@@ -143,8 +125,32 @@ function renderLinks() {
   });
   $("#link-count").textContent = `${LINKS.length} LINKS`;
   $("#results-count").textContent = `${String(items.length).padStart(2,"0")} RESULTS`;
-  $("#results-label").textContent = term ? "SEARCH RESULTS" : "SHOWING ALL LINKS";
-  $("#empty-state").hidden = items.length !== 0;
+  const emptyState = $("#empty-state");
+  const emptyTitle = $("h2", emptyState);
+  const emptyDescription = $("p", emptyState);
+  const resetSearch = $("#reset-search");
+  if (collectionStatus === "loading") {
+    $("#results-label").textContent = "LOADING COLLECTION";
+    emptyTitle.textContent = "Loading collection…";
+    emptyDescription.textContent = "Fetching the latest links.";
+    resetSearch.hidden = true;
+  } else if (collectionStatus === "unavailable") {
+    $("#results-label").textContent = "COLLECTION UNAVAILABLE";
+    emptyTitle.textContent = "Unable to load Link Vault";
+    emptyDescription.textContent = "The collection service couldn't be reached. Please try again later.";
+    resetSearch.hidden = true;
+  } else if (term && items.length === 0) {
+    $("#results-label").textContent = "SEARCH RESULTS";
+    emptyTitle.textContent = "No matches found";
+    emptyDescription.textContent = "Try another search. The link you're looking for might be hiding in plain sight.";
+    resetSearch.hidden = false;
+  } else {
+    $("#results-label").textContent = "SHOWING ALL LINKS";
+    emptyTitle.textContent = "No links published";
+    emptyDescription.textContent = "There aren't any links in the collection right now.";
+    resetSearch.hidden = true;
+  }
+  emptyState.hidden = items.length !== 0;
   grid.hidden = items.length === 0;
   $("#clear-search").style.display = search.value ? "block" : "none";
 }
