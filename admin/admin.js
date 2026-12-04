@@ -7,6 +7,7 @@
   const form = $("#link-form");
   const formMessage = $("#form-message");
   const list = $("#links-list");
+  const historyList = $("#history-list");
   const deleteDialog = $("#delete-dialog");
   let client;
   let currentLinks = [];
@@ -77,6 +78,55 @@
     $("#published-count").textContent = currentLinks.filter(x => x.is_active).length;
     $("#hidden-count").textContent = currentLinks.filter(x => !x.is_active).length;
   }
+  function historySummary(entry) {
+    const snapshot = entry.new_data || entry.old_data || {};
+    return snapshot.title || snapshot.url || "Untitled link";
+  }
+  function renderHistory(entries) {
+    historyList.replaceChildren();
+    if (!entries.length) {
+      const empty = document.createElement("p");
+      empty.className = "muted";
+      empty.textContent = "No changes recorded yet. New additions, edits, and deletions will appear here.";
+      historyList.append(empty);
+      return;
+    }
+    entries.forEach(entry => {
+      const row = document.createElement("article");
+      row.className = "history-row";
+      const main = document.createElement("div");
+      main.className = "history-main";
+      const heading = document.createElement("div");
+      heading.className = "history-heading";
+      const action = document.createElement("span");
+      action.className = "history-action " + entry.action;
+      action.textContent = entry.action;
+      const title = document.createElement("strong");
+      title.textContent = historySummary(entry);
+      heading.append(action, title);
+      const detail = document.createElement("p");
+      detail.className = "history-detail";
+      const before = entry.old_data;
+      const after = entry.new_data;
+      if (entry.action === "edited" && before && after) {
+        const changed = ["title", "url", "description", "icon", "featured", "sort_order", "is_active"]
+          .filter(key => before[key] !== after[key]);
+        detail.textContent = changed.length ? "Updated: " + changed.join(", ").replaceAll("_", " ") : "Link details updated";
+      } else if (entry.action === "deleted") {
+        detail.textContent = "Removed from the collection";
+      } else {
+        detail.textContent = "Added to the collection";
+      }
+      const time = document.createElement("time");
+      time.className = "history-time";
+      const date = new Date(entry.changed_at);
+      time.dateTime = date.toISOString();
+      time.textContent = date.toLocaleString(undefined, {dateStyle:"medium",timeStyle:"short"});
+      main.append(heading, detail);
+      row.append(main, time);
+      historyList.append(row);
+    });
+  }
   function fillForm(link) {
     $("#link-id").value = link.id;
     $("#link-title").value = link.title || "";
@@ -108,6 +158,25 @@
       }
     });
   }
+  async function loadHistory() {
+    try {
+      const {data,error} = await client.from("link_history")
+        .select("id,link_id,action,changed_at,old_data,new_data")
+        .order("changed_at",{ascending:false})
+        .order("id",{ascending:false})
+        .limit(50);
+      if (error) throw error;
+      renderHistory(data || []);
+      return true;
+    } catch (error) {
+      historyList.replaceChildren();
+      const warning = document.createElement("p");
+      warning.className = "message error";
+      warning.textContent = "History couldn't load: " + (error?.message || "Apply the update-history database migration, then refresh.");
+      historyList.append(warning);
+      return false;
+    }
+  }
   async function loadLinks() {
     message($("#dashboard-message"), "Refreshing collection…");
     try {
@@ -115,6 +184,7 @@
       if (error) throw error;
       currentLinks = data || [];
       renderLinks();
+      await loadHistory();
       message($("#dashboard-message"), "Collection is up to date.", "success");
       return true;
     } catch (error) {
@@ -219,6 +289,7 @@
   $("#link-icon").addEventListener("input",syncIconPreview);
   $("#cancel-edit").addEventListener("click",resetForm);
   $("#refresh-button").addEventListener("click",loadLinks);
+  $("#history-refresh").addEventListener("click",loadHistory);
   $("#signout-button").addEventListener("click",async () => {
     const button = $("#signout-button");
     button.disabled = true;
@@ -227,6 +298,7 @@
       if (error) throw error;
       currentLinks = [];
       renderLinks();
+      renderHistory([]);
       setView(false);
       message(loginMessage,"Signed out.","success");
     } catch (error) {
@@ -255,6 +327,7 @@
       if (!session || event === "SIGNED_OUT") {
         currentLinks = [];
         renderLinks();
+        renderHistory([]);
         setView(false);
       }
     });
