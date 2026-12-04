@@ -159,3 +159,8 @@ body[data-theme="light"] .choice{background:rgba(0,0,0,.02)}
 @media(max-width:850px){.link-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{min-height:430px}.collection{padding-top:58px}}
 @media(max-width:600px){.copy-button{right:12px;bottom:12px;padding:6px 8px}.card-main{padding:17px}.card-domain{padding-right:70px}body[data-view="list"] .card-main{gap:12px;padding:12px}.page-shell{width:calc(100% - 34px)}.topbar{height:64px}.live-indicator{font-size:7px;letter-spacing:1px}.icon-button{width:36px;height:36px}.hero{min-height:390px}.hero-content{padding:55px 0 45px}.hero-brand{font-size:53px;letter-spacing:-4px;gap:9px}.hero-brand-icon{width:36px;height:36px;font-size:17px}.hero-cursor{height:32px}.hero-rule{margin-bottom:22px}.search-wrap{height:50px}.scroll-cue{bottom:13px}.collection{padding:48px 0 65px}.collection-heading{align-items:flex-start;flex-direction:column;margin-bottom:25px}.collection-tools{width:100%;justify-content:flex-end}.sort-label{margin-right:auto}.link-grid{grid-template-columns:1fr;gap:10px}.link-card{min-height:142px;padding:0}.card-info{padding-top:17px}.settings-panel{padding:24px 20px}.footer{height:65px}}
 @media(max-width:360px){.hero-brand{font-size:45px}.hero-meta{font-size:7px}.collection h1{font-size:30px}}
+
+/* Phase 3 — recently added */
+.card-title-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:5px}
+.card-title-row .card-title{margin:0}
+.new-badge{display:inline-flex;align-items:center;border:1px solid rgba(var(--accent-rgb),.42);border-radius:5px;padding:3px 5px;background:rgba(var(--accent-rgb),.12);color:var(--accent);font:7px "DM Mono",monospace;letter-spacing:1px;line-height:1}
