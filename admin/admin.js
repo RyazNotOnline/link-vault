@@ -19,10 +19,14 @@
     loginView.hidden = isAdmin;
     dashboardView.hidden = !isAdmin;
   }
+  function syncIconPreview() {
+    $("#icon-preview").textContent = $("#link-icon").value.trim() || "🔗";
+  }
   function resetForm() {
     form.reset();
     $("#link-id").value = "";
     $("#link-icon").value = "🔗";
+    syncIconPreview();
     $("#link-order").value = "0";
     $("#link-active").checked = true;
     $("#form-heading").textContent = "Add a link";
@@ -79,6 +83,7 @@
     $("#link-url").value = link.url || "";
     $("#link-description").value = link.description || "";
     $("#link-icon").value = link.icon || "🔗";
+    syncIconPreview();
     $("#link-order").value = link.sort_order ?? 0;
     $("#link-featured").checked = Boolean(link.featured);
     $("#link-active").checked = Boolean(link.is_active);
@@ -211,6 +216,7 @@
     }
   });
 
+  $("#link-icon").addEventListener("input",syncIconPreview);
   $("#cancel-edit").addEventListener("click",resetForm);
   $("#refresh-button").addEventListener("click",loadLinks);
   $("#signout-button").addEventListener("click",async () => {
