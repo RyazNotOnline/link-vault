@@ -6,25 +6,25 @@
 */
 const LINKS = [
   {
-    name: "World History",
-    description: "Working link from the collection.",
+    name: "Achroma 1",
+    description: "Achroma homepage — access point 1.",
     url: "https://worldhistory32749.z13.web.core.windows.net/",
     featured: false,
-    icon: "W"
+    icon: "A"
   },
   {
-    name: "Speech",
-    description: "Working link from the collection.",
+    name: "Achroma 2",
+    description: "Achroma homepage — access point 2.",
     url: "https://speech21031.z13.web.core.windows.net/",
     featured: false,
-    icon: "S"
+    icon: "A"
   },
   {
-    name: "Robotics",
-    description: "Working link from the collection.",
+    name: "Achroma 3",
+    description: "Achroma homepage — access point 3.",
     url: "https://robotics58512.z13.web.core.windows.net/",
     featured: false,
-    icon: "R"
+    icon: "A"
   }
 ];
 
