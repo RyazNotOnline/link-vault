@@ -17,3 +17,7 @@ button,input,textarea{font:inherit}button{cursor:pointer}.shell{width:min(1120px
 .danger-button{border:1px solid rgba(255,130,155,.25);border-radius:9px;background:rgba(190,65,95,.17);color:#ffb0c0;padding:9px 13px;font-weight:700}
 .danger-button:hover{background:rgba(190,65,95,.28);border-color:rgba(255,130,155,.5)}
 @media(max-width:430px){.confirm-dialog{padding:22px}.dialog-actions{flex-direction:column-reverse}.dialog-actions button{width:100%}}
+
+.icon-preview{display:flex;align-items:center;gap:9px;margin-top:7px;color:var(--muted)}
+.icon-preview span{display:grid;place-items:center;min-width:34px;height:34px;padding:0 7px;border:1px solid rgba(185,154,255,.2);border-radius:10px;background:rgba(185,154,255,.1);color:var(--accent);font-size:17px;font-weight:700}
+.icon-preview small{font-size:10px}
