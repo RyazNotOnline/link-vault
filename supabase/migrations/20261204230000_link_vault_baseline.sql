@@ -42,6 +42,7 @@ as $function$
   );
 $function$;
 
+revoke all on function public.is_admin() from public;
 grant execute on function public.is_admin() to anon, authenticated;
 
 create policy "Admins can delete links"
@@ -70,7 +71,7 @@ create policy "Read active links"
   using (is_active = true or (select public.is_admin()));
 
 revoke all privileges on table public.admin_users from anon, authenticated;
-revoke references, trigger, truncate on table public.links from anon, authenticated;
+revoke all privileges on table public.links from anon, authenticated;
 
 grant select on table public.links to anon;
 grant select, insert, update, delete on table public.links to authenticated;
