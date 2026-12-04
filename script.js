@@ -1,0 +1,205 @@
+/* LINKVAULT
+   Owner-managed collection: edit the LINKS array below.
+   Visitors can search/open links and personalize their own appearance.
+   Appearance preferences are saved locally per visitor; link data is shared
+   by everyone because it is published with this file.
+*/
+const LINKS = [
+  {
+    name: "Classroom Duck",
+    description: "A link from the original Link Vault collection.",
+    url: "https://unpkg.com/classroomduck@1.0.88/index.html#/",
+    featured: true,
+    icon: "C"
+  },
+  {
+    name: "Example Link",
+    description: "Replace this example with one of your own links.",
+    url: "https://example.com",
+    featured: false,
+    icon: "E"
+  },
+  {
+    name: "Another Link",
+    description: "A sample card to show how the collection looks.",
+    url: "https://www.wikipedia.org",
+    featured: false,
+    icon: "A"
+  }
+];
+
+const $ = (s, root=document) => root.querySelector(s);
+const $$ = (s, root=document) => [...root.querySelectorAll(s)];
+const grid = $("#link-grid");
+const search = $("#search");
+const toast = $("#toast");
+let soundEnabled = false;
+let audioContext = null;
+let toastTimer;
+
+const accentMap = {
+  violet: ["185,154,255", "#b99aff", "#8edce3"],
+  blue: ["126,171,255", "#7eabff", "#86d9e8"],
+  mint: ["117,217,188", "#75d9bc", "#9bdcff"],
+  rose: ["255,143,178", "#ff8fb2", "#c5a0ff"],
+  amber: ["232,182,110", "#e8b66e", "#a9d6e6"]
+};
+
+function safeDomain(url) {
+  try { return new URL(url).hostname.replace(/^www\./, ""); }
+  catch { return "link"; }
+}
+function showToast(message) {
+  toast.textContent = message;
+  toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("show"), 2100);
+}
+function playTone(type="click") {
+  if (!soundEnabled) return;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    audioContext ||= new AudioCtx();
+    if (audioContext.state === "suspended") audioContext.resume();
+    const osc = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    const now = audioContext.currentTime;
+    osc.connect(gain); gain.connect(audioContext.destination);
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(type === "open" ? 620 : 430, now);
+    osc.frequency.exponentialRampToValueAtTime(type === "open" ? 880 : 520, now + .075);
+    gain.gain.setValueAtTime(.0001, now);
+    gain.gain.exponentialRampToValueAtTime(.035, now + .012);
+    gain.gain.exponentialRampToValueAtTime(.0001, now + .11);
+    osc.start(now); osc.stop(now + .12);
+  } catch {}
+}
+function renderLinks() {
+  const term = search.value.trim().toLowerCase();
+  const sort = $("#sort").value;
+  let items = LINKS.filter(link => `${link.name} ${link.description} ${safeDomain(link.url)}`.toLowerCase().includes(term));
+  if (sort === "az") items.sort((a,b) => a.name.localeCompare(b.name));
+  if (sort === "za") items.sort((a,b) => b.name.localeCompare(a.name));
+  if (sort === "featured") items.sort((a,b) => Number(Boolean(b.featured))-Number(Boolean(a.featured)));
+  grid.innerHTML = "";
+  items.forEach((link, index) => {
+    const a = document.createElement("a");
+    a.className = "link-card";
+    a.href = link.url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.style.animationDelay = `${Math.min(index * 65, 260)}ms`;
+    const top = document.createElement("div"); top.className = "card-top";
+    const icon = document.createElement("span"); icon.className = "card-icon"; icon.textContent = link.icon || link.name.charAt(0).toUpperCase();
+    const arrow = document.createElement("span"); arrow.className = "card-arrow"; arrow.textContent = "↗";
+    top.append(icon, arrow);
+    const info = document.createElement("div"); info.className = "card-info";
+    const title = document.createElement("h2"); title.className = "card-title"; title.textContent = link.name;
+    const desc = document.createElement("p"); desc.className = "card-description"; desc.textContent = link.description || "";
+    const domain = document.createElement("div"); domain.className = "card-domain"; domain.textContent = safeDomain(link.url);
+    info.append(title, desc, domain); a.append(top, info);
+    a.addEventListener("click", () => playTone("open"));
+    grid.append(a);
+  });
+  $("#link-count").textContent = `${LINKS.length} LINKS`;
+  $("#results-count").textContent = `${String(items.length).padStart(2,"0")} RESULTS`;
+  $("#results-label").textContent = term ? "SEARCH RESULTS" : "SHOWING ALL LINKS";
+  $("#empty-state").hidden = items.length !== 0;
+  grid.hidden = items.length === 0;
+  $("#clear-search").style.display = search.value ? "block" : "none";
+}
+
+function loadSettings() {
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem("linkvault-settings") || "{}"); } catch {}
+  const settings = {theme:"dark", motion:"aurora", accent:"violet", card:"glass", sound:false, ...saved};
+  applySetting("theme", settings.theme, false);
+  applySetting("motion", settings.motion, false);
+  applySetting("accent", settings.accent, false);
+  applySetting("card", settings.card, false);
+  soundEnabled = Boolean(settings.sound);
+  $("#sound-toggle").setAttribute("aria-checked", String(soundEnabled));
+  syncChoices();
+}
+function saveSettings() {
+  const data = {
+    theme: document.body.dataset.theme,
+    motion: document.body.dataset.motion,
+    accent: document.documentElement.dataset.accent || "violet",
+    card: document.body.dataset.card,
+    sound: soundEnabled
+  };
+  try { localStorage.setItem("linkvault-settings", JSON.stringify(data)); } catch {}
+}
+function applySetting(key, value, persist=true) {
+  if (key === "theme") {
+    const actual = value === "system" ? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : value;
+    document.body.dataset.theme = actual;
+    document.body.dataset.themeChoice = value;
+  } else if (key === "motion") document.body.dataset.motion = value;
+  else if (key === "card") document.body.dataset.card = value;
+  else if (key === "accent") {
+    const [rgb, main, secondary] = accentMap[value] || accentMap.violet;
+    document.documentElement.style.setProperty("--accent-rgb", rgb);
+    document.documentElement.style.setProperty("--accent", main);
+    document.documentElement.style.setProperty("--accent-2", secondary);
+    document.documentElement.dataset.accent = value;
+  }
+  if (persist) { saveSettings(); playTone(); }
+  syncChoices();
+}
+function syncChoices() {
+  $$("[data-setting]").forEach(group => {
+    const key = group.dataset.setting;
+    const current = key === "theme" ? (document.body.dataset.themeChoice || document.body.dataset.theme) :
+      key === "motion" ? document.body.dataset.motion :
+      key === "card" ? document.body.dataset.card : document.documentElement.dataset.accent || "violet";
+    $$("[data-value]", group).forEach(button => button.classList.toggle("active", button.dataset.value === current));
+  });
+}
+function openSettings() {
+  document.body.classList.add("settings-visible");
+  $("#settings-panel").setAttribute("aria-hidden","false");
+  playTone();
+}
+function closeSettings() {
+  document.body.classList.remove("settings-visible");
+  $("#settings-panel").setAttribute("aria-hidden","true");
+  playTone();
+}
+
+search.addEventListener("input", renderLinks);
+$("#clear-search").addEventListener("click", () => { search.value=""; renderLinks(); search.focus(); });
+$("#reset-search").addEventListener("click", () => { search.value=""; renderLinks(); });
+$("#sort").addEventListener("change", () => { renderLinks(); playTone(); });
+$$(".view-button").forEach(button => button.addEventListener("click", () => {
+  document.body.dataset.view = button.dataset.view;
+  $$(".view-button").forEach(b => b.classList.toggle("active", b === button));
+  playTone();
+}));
+$(".settings-open").addEventListener("click", openSettings);
+$(".settings-close").addEventListener("click", closeSettings);
+$("#settings-backdrop").addEventListener("click", closeSettings);
+document.addEventListener("keydown", e => {
+  if (e.key === "/" && !["INPUT","TEXTAREA"].includes(document.activeElement.tagName)) { e.preventDefault(); search.focus(); }
+  if (e.key === "Escape") closeSettings();
+});
+$$("[data-setting]").forEach(group => $$("[data-value]",group).forEach(button => {
+  button.addEventListener("click", () => applySetting(group.dataset.setting, button.dataset.value));
+}));
+$("#sound-toggle").addEventListener("click", () => {
+  soundEnabled = !soundEnabled;
+  $("#sound-toggle").setAttribute("aria-checked", String(soundEnabled));
+  saveSettings();
+  if (soundEnabled) { playTone(); showToast("Interface sounds enabled"); }
+});
+$("#reset-settings").addEventListener("click", () => {
+  try { localStorage.removeItem("linkvault-settings"); } catch {}
+  soundEnabled = false;
+  loadSettings();
+  showToast("Appearance reset");
+});
+$("#footer-date").textContent = "EST. 2026";
+loadSettings();
+renderLinks();

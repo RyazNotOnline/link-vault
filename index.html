@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#09090e">
+  <title>linkvault</title>
+  <meta name="description" content="A curated collection of useful links.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-theme="dark" data-motion="aurora" data-card="glass">
+  <div class="scene" aria-hidden="true">
+    <div class="aurora aurora-one"></div>
+    <div class="aurora aurora-two"></div>
+    <div class="aurora aurora-three"></div>
+    <div class="starfield"></div>
+    <div class="grain"></div>
+  </div>
+
+  <div class="page-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="linkvault home">
+        <span class="brand-mark"><span>l</span><i>v</i></span>
+        <span class="brand-name">link<span>vault</span></span>
+      </a>
+      <div class="topbar-right">
+        <span class="live-indicator"><i></i> THE COLLECTION</span>
+        <button class="icon-button settings-open" aria-label="Open appearance settings" title="Appearance settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.7a3.3 3.3 0 1 0 0 6.6 3.3 3.3 0 0 0 0-6.6Z"/><path d="m19.4 13.5 1.1.9-1.1 1.9-1.4-.5a7.8 7.8 0 0 1-1.4.8l-.2 1.5h-2.2l-.4-1.4a7.8 7.8 0 0 1-1.6 0l-.7 1.3-2-.8.1-1.5a7.8 7.8 0 0 1-1.2-1.1l-1.5.2-.8-2 1.2-.9a7.8 7.8 0 0 1-.1-1.6l-1.2-.8.8-2 1.5.1a7.8 7.8 0 0 1 1.1-1.2l-.2-1.5 2-.8.9 1.2a7.8 7.8 0 0 1 1.6-.1l.8-1.2 2 .8-.1 1.5a7.8 7.8 0 0 1 1.2 1.1l1.5-.2.8 2-1.2.9a7.8 7.8 0 0 1 .1 1.6Z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-orbit orbit-a"></div><div class="hero-orbit orbit-b"></div>
+        <div class="hero-content">
+          <div class="hero-brand"><span class="hero-brand-icon">LV</span><span>linkvault</span><b class="hero-cursor"></b></div>
+          <div class="hero-rule"><span></span><small>YOUR COLLECTION</small><span></span></div>
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+            <input id="search" type="search" placeholder="Search your links..." autocomplete="off" aria-label="Search links">
+            <kbd>/</kbd>
+            <button id="clear-search" class="clear-search" aria-label="Clear search">×</button>
+          </div>
+          <div class="hero-meta"><span id="link-count">3 LINKS</span><i></i><span>ALL IN ONE PLACE</span></div>
+        </div>
+        <div class="scroll-cue"><span></span> SCROLL TO EXPLORE</div>
+      </section>
+
+      <section class="collection" id="collection">
+        <div class="collection-heading">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-dot"></span> THE COLLECTION</div>
+            <h1>All your links<span class="period">.</span></h1>
+            <p class="section-subtitle">Everything, exactly where you need it.</p>
+          </div>
+          <div class="collection-tools">
+            <label class="sort-label" for="sort">SORT</label>
+            <select id="sort" aria-label="Sort links">
+              <option value="featured">Featured</option>
+              <option value="az">A to Z</option>
+              <option value="za">Z to A</option>
+            </select>
+            <div class="view-toggle" aria-label="Choose layout">
+              <button class="view-button active" data-view="grid" aria-label="Grid view" title="Grid view">
+                <svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg>
+              </button>
+              <button class="view-button" data-view="list" aria-label="List view" title="List view">
+                <svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".8"/><circle cx="4.5" cy="12" r=".8"/><circle cx="4.5" cy="18" r=".8"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="results-line"><span id="results-label">SHOWING ALL LINKS</span><span id="results-count">03 RESULTS</span></div>
+        <div id="link-grid" class="link-grid"></div>
+        <div id="empty-state" class="empty-state" hidden>
+          <div class="empty-symbol">⌕</div>
+          <h2>No matches found</h2>
+          <p>Try another search. The link you're looking for might be hiding in plain sight.</p>
+          <button id="reset-search">Clear search</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer"><span class="footer-mark">LV</span><span>linkvault</span><span class="footer-line"></span><span id="footer-date">EST. 2026</span></footer>
+  </div>
+
+  <div class="settings-backdrop" id="settings-backdrop"></div>
+  <aside class="settings-panel" id="settings-panel" aria-label="Appearance settings" aria-hidden="true">
+    <div class="settings-header">
+      <div><div class="eyebrow">PERSONALIZE</div><h2>Appearance<span class="period">.</span></h2></div>
+      <button class="icon-button settings-close" aria-label="Close settings">×</button>
+    </div>
+    <p class="settings-intro">Make the collection feel like yours. Changes are saved on this device.</p>
+
+    <div class="setting-group">
+      <div class="setting-title">THEME</div>
+      <div class="choice-row" data-setting="theme">
+        <button class="choice active" data-value="dark"><span class="theme-swatch swatch-dark"></span>Dark</button>
+        <button class="choice" data-value="light"><span class="theme-swatch swatch-light"></span>Light</button>
+        <button class="choice" data-value="system"><span class="theme-swatch swatch-system"></span>System</button>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <div class="setting-title">BACKGROUND MOTION</div>
+      <div class="choice-list" data-setting="motion">
+        <button class="choice-line active" data-value="aurora"><span><b>Aurora drift</b><small>Slow, flowing color fields</small></span><i></i></button>
+        <button class="choice-line" data-value="stars"><span><b>Starfield</b><small>Subtle moving points of light</small></span><i></i></button>
+        <button class="choice-line" data-value="pulse"><span><b>Soft pulse</b><small>Gentle ambient glow</small></span><i></i></button>
+        <button class="choice-line" data-value="none"><span><b>Still</b><small>No animated background</small></span><i></i></button>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <div class="setting-title">ACCENT COLOR</div>
+      <div class="accent-row" data-setting="accent">
+        <button class="accent active" data-value="violet" aria-label="Violet"></button>
+        <button class="accent" data-value="blue" aria-label="Blue"></button>
+        <button class="accent" data-value="mint" aria-label="Mint"></button>
+        <button class="accent" data-value="rose" aria-label="Rose"></button>
+        <button class="accent" data-value="amber" aria-label="Amber"></button>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <div class="setting-title">LINK CARDS</div>
+      <div class="choice-row" data-setting="card">
+        <button class="choice active" data-value="glass">Glass</button>
+        <button class="choice" data-value="solid">Solid</button>
+        <button class="choice" data-value="outline">Outline</button>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <div class="setting-title">INTERFACE SOUNDS</div>
+      <div class="sound-row"><span><b>Subtle sounds</b><small>Quiet clicks and confirmation tones</small></span><button id="sound-toggle" class="switch" role="switch" aria-checked="false"><i></i></button></div>
+    </div>
+    <div class="settings-bottom"><button id="reset-settings">Reset appearance</button><span>YOUR SETTINGS STAY ON THIS DEVICE</span></div>
+  </aside>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="script.js"></script>
+</body>
+</html>
