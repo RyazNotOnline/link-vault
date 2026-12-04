@@ -139,9 +139,21 @@
   form.addEventListener("submit", async event => {
     event.preventDefault();
     const id = $("#link-id").value;
+    const destination = $("#link-url").value.trim();
+    let parsedDestination;
+    try {
+      parsedDestination = new URL(destination);
+    } catch {
+      message(formMessage, "Enter a valid destination URL.", "error");
+      return;
+    }
+    if (!["http:", "https:"].includes(parsedDestination.protocol)) {
+      message(formMessage, "Links must use http:// or https://.", "error");
+      return;
+    }
     const payload = {
       title:$("#link-title").value.trim(),
-      url:$("#link-url").value.trim(),
+      url:parsedDestination.href,
       description:$("#link-description").value.trim(),
       icon:$("#link-icon").value.trim() || "🔗",
       sort_order:Number.parseInt($("#link-order").value,10) || 0,
