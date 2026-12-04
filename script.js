@@ -6,25 +6,25 @@
 */
 const LINKS = [
   {
-    name: "Classroom Duck",
-    description: "A link from the original Link Vault collection.",
-    url: "https://unpkg.com/classroomduck@1.0.88/index.html#/",
-    featured: true,
-    icon: "C"
+    name: "World History",
+    description: "Working link from the collection.",
+    url: "https://worldhistory32749.z13.web.core.windows.net/",
+    featured: false,
+    icon: "W"
   },
   {
-    name: "Example Link",
-    description: "Replace this example with one of your own links.",
-    url: "https://example.com",
+    name: "Speech",
+    description: "Working link from the collection.",
+    url: "https://speech21031.z13.web.core.windows.net/",
     featured: false,
-    icon: "E"
+    icon: "S"
   },
   {
-    name: "Another Link",
-    description: "A sample card to show how the collection looks.",
-    url: "https://www.wikipedia.org",
+    name: "Robotics",
+    description: "Working link from the collection.",
+    url: "https://robotics58512.z13.web.core.windows.net/",
     featured: false,
-    icon: "A"
+    icon: "R"
   }
 ];
 
