@@ -123,8 +123,8 @@ function renderLinks() {
     a.addEventListener("click", () => playTone("open"));
     grid.append(a);
   });
-  $("#link-count").textContent = `${LINKS.length} LINKS`;
-  $("#results-count").textContent = `${String(items.length).padStart(2,"0")} RESULTS`;
+  $("#link-count").textContent = collectionStatus === "ready" ? `${LINKS.length} LINKS` : collectionStatus === "loading" ? "LOADING" : "— LINKS";
+  $("#results-count").textContent = collectionStatus === "ready" ? `${String(items.length).padStart(2,"0")} RESULTS` : "—";
   const emptyState = $("#empty-state");
   const emptyTitle = $("h2", emptyState);
   const emptyDescription = $("p", emptyState);
