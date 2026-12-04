@@ -7,6 +7,7 @@
   const form = $("#link-form");
   const formMessage = $("#form-message");
   const list = $("#links-list");
+  const deleteDialog = $("#delete-dialog");
   let client;
   let currentLinks = [];
 
@@ -61,6 +62,7 @@
       edit.addEventListener("click", () => fillForm(link));
       const remove = document.createElement("button");
       remove.type = "button";
+      remove.className = "delete-button";
       remove.textContent = "Delete";
       remove.addEventListener("click", () => deleteLink(link));
       actions.append(edit, remove);
@@ -87,6 +89,15 @@
     $("#link-title").focus();
     window.scrollTo({top:0,behavior:"smooth"});
   }
+  function confirmDelete(link) {
+    $("#delete-link-name").textContent = link.title || "this link";
+    deleteDialog.showModal();
+    return new Promise(resolve => {
+      deleteDialog.addEventListener("close", () => {
+        resolve(deleteDialog.returnValue === "delete");
+      }, {once:true});
+    });
+  }
   async function loadLinks() {
     message($("#dashboard-message"), "Refreshing collection…");
     const {data,error} = await client.from("links").select("*").order("sort_order",{ascending:true}).order("created_at",{ascending:false});
@@ -99,7 +110,7 @@
     message($("#dashboard-message"), "Collection is up to date.", "success");
   }
   async function deleteLink(link) {
-    if (!window.confirm('Delete "' + (link.title || "this link") + '"? This cannot be undone.')) return;
+    if (!await confirmDelete(link)) return;
     const {error} = await client.from("links").delete().eq("id",link.id);
     if (error) {
       message($("#dashboard-message"), "Delete failed: " + error.message, "error");
