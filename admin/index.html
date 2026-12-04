@@ -65,6 +65,16 @@
       <p id="dashboard-message" class="message global-message" role="status"></p>
       <a class="back-link" href="../">← View public collection</a>
     </section>
+    <dialog id="delete-dialog" class="confirm-dialog" aria-labelledby="delete-dialog-title" aria-describedby="delete-dialog-description">
+      <div class="dialog-icon" aria-hidden="true">!</div>
+      <div class="eyebrow">REMOVE LINK</div>
+      <h2 id="delete-dialog-title">Delete this link?</h2>
+      <p id="delete-dialog-description" class="muted">You're about to remove <strong id="delete-link-name"></strong> from your collection. This action can't be undone.</p>
+      <form method="dialog" class="dialog-actions">
+        <button class="quiet-button" type="submit" value="cancel" autofocus>Keep link</button>
+        <button class="danger-button" type="submit" value="delete">Delete link</button>
+      </form>
+    </dialog>
     <footer>LINK VAULT <span>•</span> PRIVATE ADMIN</footer>
   </main>
 </body>
