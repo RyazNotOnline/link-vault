@@ -91,46 +91,62 @@
   }
   function confirmDelete(link) {
     $("#delete-link-name").textContent = link.title || "this link";
-    deleteDialog.showModal();
     return new Promise(resolve => {
-      deleteDialog.addEventListener("close", () => {
-        resolve(deleteDialog.returnValue === "delete");
-      }, {once:true});
+      const handleClose = () => resolve(deleteDialog.returnValue === "delete");
+      deleteDialog.addEventListener("close", handleClose, {once:true});
+      try {
+        deleteDialog.showModal();
+      } catch (error) {
+        deleteDialog.removeEventListener("close", handleClose);
+        message($("#dashboard-message"), "Couldn't open the delete confirmation: " + error.message, "error");
+        resolve(false);
+      }
     });
   }
   async function loadLinks() {
     message($("#dashboard-message"), "Refreshing collection…");
-    const {data,error} = await client.from("links").select("*").order("sort_order",{ascending:true}).order("created_at",{ascending:false});
-    if (error) {
-      message($("#dashboard-message"), "Couldn't load links: " + error.message, "error");
-      return;
+    try {
+      const {data,error} = await client.from("links").select("*").order("sort_order",{ascending:true}).order("created_at",{ascending:false});
+      if (error) throw error;
+      currentLinks = data || [];
+      renderLinks();
+      message($("#dashboard-message"), "Collection is up to date.", "success");
+      return true;
+    } catch (error) {
+      message($("#dashboard-message"), "Couldn't load links: " + (error?.message || "Unexpected error"), "error");
+      return false;
     }
-    currentLinks = data || [];
-    renderLinks();
-    message($("#dashboard-message"), "Collection is up to date.", "success");
   }
   async function deleteLink(link) {
-    if (!await confirmDelete(link)) return;
-    const {error} = await client.from("links").delete().eq("id",link.id);
-    if (error) {
-      message($("#dashboard-message"), "Delete failed: " + error.message, "error");
-      return;
+    try {
+      if (!await confirmDelete(link)) return;
+      const {error} = await client.from("links").delete().eq("id",link.id);
+      if (error) throw error;
+      if ($("#link-id").value === String(link.id)) resetForm();
+      const refreshed = await loadLinks();
+      if (refreshed) message($("#dashboard-message"), "Link deleted.", "success");
+    } catch (error) {
+      message($("#dashboard-message"), "Delete failed: " + (error?.message || "Unexpected error"), "error");
     }
-    if ($("#link-id").value === link.id) resetForm();
-    await loadLinks();
-    message($("#dashboard-message"), "Link deleted.", "success");
   }
   async function verifyAdmin(session) {
     if (!session) { setView(false); return; }
-    const {data,error} = await client.rpc("is_admin");
-    if (error || data !== true) {
-      await client.auth.signOut();
+    try {
+      const {data,error} = await client.rpc("is_admin");
+      if (error) throw error;
+      if (data !== true) {
+        try { await client.auth.signOut(); } catch {}
+        setView(false);
+        message(loginMessage, "This account isn't authorized for the admin dashboard.", "error");
+        return;
+      }
+      setView(true);
+      await loadLinks();
+    } catch (error) {
+      try { await client.auth.signOut(); } catch {}
       setView(false);
-      message(loginMessage, error ? "Couldn't verify admin access: " + error.message : "This account isn't authorized for the admin dashboard.", "error");
-      return;
+      message(loginMessage, "Couldn't verify admin access: " + (error?.message || "Unexpected error"), "error");
     }
-    setView(true);
-    await loadLinks();
   }
 
   loginForm.addEventListener("submit", async event => {
@@ -138,13 +154,18 @@
     const button = loginForm.querySelector('button[type="submit"]');
     button.disabled = true;
     message(loginMessage, "Signing in…");
-    const {data,error} = await client.auth.signInWithPassword({
-      email:$("#email").value.trim(),
-      password:$("#password").value
-    });
-    button.disabled = false;
-    if (error) { message(loginMessage,error.message,"error"); return; }
-    await verifyAdmin(data.session);
+    try {
+      const {data,error} = await client.auth.signInWithPassword({
+        email:$("#email").value.trim(),
+        password:$("#password").value
+      });
+      if (error) throw error;
+      await verifyAdmin(data.session);
+    } catch (error) {
+      message(loginMessage, error?.message || "Sign-in failed. Please try again.", "error");
+    } finally {
+      button.disabled = false;
+    }
   });
 
   form.addEventListener("submit", async event => {
@@ -175,24 +196,38 @@
     const button = $("#save-button");
     button.disabled = true;
     message(formMessage,id ? "Updating link…" : "Adding link…");
-    const result = id
-      ? await client.from("links").update(payload).eq("id",id)
-      : await client.from("links").insert(payload);
-    button.disabled = false;
-    if (result.error) { message(formMessage,"Save failed: " + result.error.message,"error"); return; }
-    resetForm();
-    await loadLinks();
-    message(formMessage,id ? "Link updated." : "Link added.","success");
+    try {
+      const result = id
+        ? await client.from("links").update(payload).eq("id",id)
+        : await client.from("links").insert(payload);
+      if (result.error) throw result.error;
+      resetForm();
+      await loadLinks();
+      message(formMessage,id ? "Link updated." : "Link added.","success");
+    } catch (error) {
+      message(formMessage,"Save failed: " + (error?.message || "Unexpected error"),"error");
+    } finally {
+      button.disabled = false;
+    }
   });
 
   $("#cancel-edit").addEventListener("click",resetForm);
   $("#refresh-button").addEventListener("click",loadLinks);
   $("#signout-button").addEventListener("click",async () => {
-    await client.auth.signOut();
-    currentLinks = [];
-    renderLinks();
-    setView(false);
-    message(loginMessage,"Signed out.","success");
+    const button = $("#signout-button");
+    button.disabled = true;
+    try {
+      const {error} = await client.auth.signOut();
+      if (error) throw error;
+      currentLinks = [];
+      renderLinks();
+      setView(false);
+      message(loginMessage,"Signed out.","success");
+    } catch (error) {
+      message($("#dashboard-message"),"Sign-out failed: " + (error?.message || "Unexpected error"),"error");
+    } finally {
+      button.disabled = false;
+    }
   });
 
   function start() {
@@ -201,12 +236,21 @@
       return;
     }
     client = window.supabase.createClient(window.LINKVAULT_SUPABASE_URL,window.LINKVAULT_SUPABASE_KEY);
-    client.auth.getSession().then(({data,error}) => {
-      if (error) message(loginMessage,error.message,"error");
-      verifyAdmin(data?.session || null);
-    });
-    client.auth.onAuthStateChange((_event,session) => {
-      if (!session) setView(false);
+    client.auth.getSession()
+      .then(({data,error}) => {
+        if (error) throw error;
+        return verifyAdmin(data?.session || null);
+      })
+      .catch(error => {
+        setView(false);
+        message(loginMessage, "Couldn't restore your session: " + (error?.message || "Unexpected error"), "error");
+      });
+    client.auth.onAuthStateChange((event,session) => {
+      if (!session || event === "SIGNED_OUT") {
+        currentLinks = [];
+        renderLinks();
+        setView(false);
+      }
     });
   }
   start();
