@@ -1,10 +1,9 @@
 /* LINKVAULT
-   Owner-managed collection: edit the LINKS array below.
-   Visitors can search/open links and personalize their own appearance.
-   Appearance preferences are saved locally per visitor; link data is shared
-   by everyone because it is published with this file.
+   Public links are loaded from Supabase so the owner can manage them
+   through the private admin dashboard. The local array is a safe fallback
+   if the database is temporarily unavailable.
 */
-const LINKS = [
+let LINKS = [
   {
     name: "Achroma 1",
     description: "Achroma homepage — access point 1.",
@@ -27,6 +26,46 @@ const LINKS = [
     icon: "A"
   }
 ];
+
+async function loadLinksFromSupabase() {
+  try {
+    if (!window.supabase?.createClient ||
+        !window.LINKVAULT_SUPABASE_URL ||
+        !window.LINKVAULT_SUPABASE_KEY) {
+      throw new Error("Supabase client configuration is unavailable");
+    }
+
+    const client = window.supabase.createClient(
+      window.LINKVAULT_SUPABASE_URL,
+      window.LINKVAULT_SUPABASE_KEY
+    );
+
+    const { data, error } = await client
+      .from("links")
+      .select("id,title,description,url,icon,featured,sort_order,is_active,created_at")
+      .eq("is_active", true)
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: true });
+
+    if (error) throw error;
+
+    LINKS = (data || []).map(link => ({
+      id: link.id,
+      name: link.title,
+      description: link.description || "",
+      url: link.url,
+      icon: link.icon || (link.title || "L").charAt(0).toUpperCase(),
+      featured: Boolean(link.featured),
+      sortOrder: link.sort_order ?? 0,
+      createdAt: link.created_at
+    }));
+
+    renderLinks();
+  } catch (error) {
+    console.warn("Link Vault could not load its Supabase collection; using fallback links.", error);
+    showToast("Using saved collection — live sync unavailable");
+  }
+}
 
 const $ = (s, root=document) => root.querySelector(s);
 const $$ = (s, root=document) => [...root.querySelectorAll(s)];
@@ -203,3 +242,4 @@ $("#reset-settings").addEventListener("click", () => {
 $("#footer-date").textContent = "EST. 2026";
 loadSettings();
 renderLinks();
+loadLinksFromSupabase();
