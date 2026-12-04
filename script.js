@@ -103,25 +103,77 @@ function renderLinks() {
   if (sort === "az") items.sort((a,b) => a.name.localeCompare(b.name));
   if (sort === "za") items.sort((a,b) => b.name.localeCompare(a.name));
   if (sort === "featured") items.sort((a,b) => Number(Boolean(b.featured))-Number(Boolean(a.featured)));
-  grid.innerHTML = "";
+  grid.replaceChildren();
   items.forEach((link, index) => {
-    const a = document.createElement("a");
-    a.className = "link-card";
-    a.href = link.url;
-    a.target = "_blank";
-    a.rel = "noopener noreferrer";
-    a.style.animationDelay = `${Math.min(index * 65, 260)}ms`;
-    const top = document.createElement("div"); top.className = "card-top";
-    const icon = document.createElement("span"); icon.className = "card-icon"; icon.textContent = link.icon || link.name.charAt(0).toUpperCase();
-    const arrow = document.createElement("span"); arrow.className = "card-arrow"; arrow.textContent = "↗";
+    const card = document.createElement("article");
+    card.className = "link-card";
+    card.style.animationDelay = `${Math.min(index * 65, 260)}ms`;
+
+    const anchor = document.createElement("a");
+    anchor.className = "card-main";
+    anchor.href = link.url;
+    anchor.target = "_blank";
+    anchor.rel = "noopener noreferrer";
+    anchor.setAttribute("aria-label", `Open ${link.name}`);
+
+    const top = document.createElement("div");
+    top.className = "card-top";
+    const icon = document.createElement("span");
+    icon.className = "card-icon";
+    icon.textContent = link.icon || (link.name || "L").charAt(0).toUpperCase();
+    icon.setAttribute("aria-hidden", "true");
+    const arrow = document.createElement("span");
+    arrow.className = "card-arrow";
+    arrow.textContent = "↗";
+    arrow.setAttribute("aria-hidden", "true");
     top.append(icon, arrow);
-    const info = document.createElement("div"); info.className = "card-info";
-    const title = document.createElement("h2"); title.className = "card-title"; title.textContent = link.name;
-    const desc = document.createElement("p"); desc.className = "card-description"; desc.textContent = link.description || "";
-    const domain = document.createElement("div"); domain.className = "card-domain"; domain.textContent = safeDomain(link.url);
-    info.append(title, desc, domain); a.append(top, info);
-    a.addEventListener("click", () => playTone("open"));
-    grid.append(a);
+
+    const info = document.createElement("div");
+    info.className = "card-info";
+    const title = document.createElement("h2");
+    title.className = "card-title";
+    title.textContent = link.name;
+    const desc = document.createElement("p");
+    desc.className = "card-description";
+    desc.textContent = link.description || "";
+    const domain = document.createElement("div");
+    domain.className = "card-domain";
+    domain.textContent = safeDomain(link.url);
+    info.append(title, desc, domain);
+    anchor.append(top, info);
+
+    const copy = document.createElement("button");
+    copy.type = "button";
+    copy.className = "copy-button";
+    copy.textContent = "⧉ Copy";
+    copy.setAttribute("aria-label", `Copy link to ${link.name}`);
+    copy.title = "Copy link";
+    copy.addEventListener("click", async () => {
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(link.url);
+        } else {
+          const temporary = document.createElement("textarea");
+          temporary.value = link.url;
+          temporary.setAttribute("readonly", "");
+          temporary.style.position = "fixed";
+          temporary.style.opacity = "0";
+          document.body.append(temporary);
+          temporary.select();
+          const copied = document.execCommand("copy");
+          temporary.remove();
+          if (!copied) throw new Error("Clipboard unavailable");
+        }
+        showToast("Link copied");
+        playTone();
+      } catch {
+        showToast("Couldn't copy this link");
+      }
+    });
+
+    anchor.addEventListener("click", () => playTone("open"));
+    card.append(anchor, copy);
+    grid.append(card);
   });
   $("#link-count").textContent = collectionStatus === "ready" ? `${LINKS.length} LINKS` : collectionStatus === "loading" ? "LOADING" : "— LINKS";
   $("#results-count").textContent = collectionStatus === "ready" ? `${String(items.length).padStart(2,"0")} RESULTS` : "—";
@@ -154,7 +206,6 @@ function renderLinks() {
   grid.hidden = items.length === 0;
   $("#clear-search").style.display = search.value ? "block" : "none";
 }
-
 function loadSettings() {
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem("linkvault-settings") || "{}"); } catch {}
