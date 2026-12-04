@@ -66,6 +66,13 @@ const accentMap = {
   amber: ["232,182,110", "#e8b66e", "#a9d6e6"]
 };
 
+const RECENT_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
+function isRecentlyAdded(link) {
+  const timestamp = Date.parse(link.createdAt || "");
+  if (!Number.isFinite(timestamp)) return false;
+  const age = Date.now() - timestamp;
+  return age >= 0 && age <= RECENT_WINDOW_MS;
+}
 function safeDomain(url) {
   try { return new URL(url).hostname.replace(/^www\./, ""); }
   catch { return "link"; }
@@ -100,6 +107,8 @@ function renderLinks() {
   const term = search.value.trim().toLowerCase();
   const sort = $("#sort").value;
   let items = LINKS.filter(link => `${link.name} ${link.description} ${safeDomain(link.url)}`.toLowerCase().includes(term));
+  if (sort === "recent") items = items.filter(isRecentlyAdded);
+  if (sort === "newest" || sort === "recent") items.sort((a,b) => Date.parse(b.createdAt || 0) - Date.parse(a.createdAt || 0));
   if (sort === "az") items.sort((a,b) => a.name.localeCompare(b.name));
   if (sort === "za") items.sort((a,b) => b.name.localeCompare(a.name));
   if (sort === "featured") items.sort((a,b) => Number(Boolean(b.featured))-Number(Boolean(a.featured)));
@@ -130,16 +139,26 @@ function renderLinks() {
 
     const info = document.createElement("div");
     info.className = "card-info";
+    const titleRow = document.createElement("div");
+    titleRow.className = "card-title-row";
     const title = document.createElement("h2");
     title.className = "card-title";
     title.textContent = link.name;
+    titleRow.append(title);
+    if (isRecentlyAdded(link)) {
+      const badge = document.createElement("span");
+      badge.className = "new-badge";
+      badge.textContent = "NEW";
+      badge.setAttribute("aria-label", "Recently added");
+      titleRow.append(badge);
+    }
     const desc = document.createElement("p");
     desc.className = "card-description";
     desc.textContent = link.description || "";
     const domain = document.createElement("div");
     domain.className = "card-domain";
     domain.textContent = safeDomain(link.url);
-    info.append(title, desc, domain);
+    info.append(titleRow, desc, domain);
     anchor.append(top, info);
 
     const copy = document.createElement("button");
@@ -195,9 +214,16 @@ function renderLinks() {
     $("#results-label").textContent = "SEARCH RESULTS";
     emptyTitle.textContent = "No matches found";
     emptyDescription.textContent = "Try another search. The link you're looking for might be hiding in plain sight.";
+    resetSearch.textContent = "Clear search";
+    resetSearch.hidden = false;
+  } else if (sort === "recent" && items.length === 0) {
+    $("#results-label").textContent = "RECENTLY ADDED";
+    emptyTitle.textContent = "Nothing new just yet";
+    emptyDescription.textContent = "New links will appear here for seven days after they're added.";
+    resetSearch.textContent = "Show all links";
     resetSearch.hidden = false;
   } else {
-    $("#results-label").textContent = "SHOWING ALL LINKS";
+    $("#results-label").textContent = sort === "recent" ? "RECENTLY ADDED" : "SHOWING ALL LINKS";
     emptyTitle.textContent = "No links published";
     emptyDescription.textContent = "There aren't any links in the collection right now.";
     resetSearch.hidden = true;
@@ -267,7 +293,7 @@ function closeSettings() {
 
 search.addEventListener("input", renderLinks);
 $("#clear-search").addEventListener("click", () => { search.value=""; renderLinks(); search.focus(); });
-$("#reset-search").addEventListener("click", () => { search.value=""; renderLinks(); });
+$("#reset-search").addEventListener("click", () => { search.value=""; if ($("#sort").value === "recent") $("#sort").value = "featured"; renderLinks(); });
 $("#sort").addEventListener("change", () => { renderLinks(); playTone(); });
 $$(".view-button").forEach(button => button.addEventListener("click", () => {
   document.body.dataset.view = button.dataset.view;
