@@ -164,3 +164,14 @@ body[data-theme="light"] .choice{background:rgba(0,0,0,.02)}
 .card-title-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:5px}
 .card-title-row .card-title{margin:0}
 .new-badge{display:inline-flex;align-items:center;border:1px solid rgba(var(--accent-rgb),.42);border-radius:5px;padding:3px 5px;background:rgba(var(--accent-rgb),.12);color:var(--accent);font:7px "DM Mono",monospace;letter-spacing:1px;line-height:1}
+
+
+/* Phase 5 — per-visitor favorites */
+.card-arrow{display:none}
+.favorite-button{position:absolute;z-index:3;top:15px;right:16px;width:30px;height:30px;display:grid;place-items:center;border:1px solid var(--line);border-radius:9px;background:rgba(10,10,16,.42);color:var(--muted);font-size:17px;line-height:1;cursor:pointer;transition:color .2s,border-color .2s,background .2s,transform .2s}
+.favorite-button:hover,.favorite-button:focus-visible{color:var(--accent);border-color:rgba(var(--accent-rgb),.6);background:rgba(var(--accent-rgb),.13);transform:translateY(-1px)}
+.favorite-button[aria-pressed="true"]{color:var(--accent);border-color:rgba(var(--accent-rgb),.5);background:rgba(var(--accent-rgb),.13)}
+.favorite-button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+body[data-view="list"] .favorite-button{top:50%;right:62px;transform:translateY(-50%)}
+body[data-view="list"] .favorite-button:hover,body[data-view="list"] .favorite-button:focus-visible{transform:translateY(calc(-50% - 1px))}
+body[data-view="list"] .card-main{padding-right:120px}
