@@ -147,6 +147,7 @@ function searchMatches(query) {
 function hideSearchSuggestions() {
   const panel = $("#search-suggestions");
   panel.hidden = true;
+  search.setAttribute("aria-expanded", "false");
   panel.replaceChildren();
   search.removeAttribute("aria-activedescendant");
 }
@@ -186,6 +187,7 @@ function updateSearchSuggestions() {
     panel.append(option);
   });
   panel.hidden = false;
+  search.setAttribute("aria-expanded", "true");
 }
 function renderLinks() {
   const term = search.value.trim();
