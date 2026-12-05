@@ -344,7 +344,7 @@ function renderLinks() {
 function loadSettings() {
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem("linkvault-settings") || "{}"); } catch {}
-  const settings = {theme:"dark", motion:"aurora", accent:"violet", card:"glass", speed:"normal", font:"sans", reducedMotion:false, sound:false, ...saved};
+  const settings = {theme:"dark", motion:"aurora", accent:"violet", card:"glass", speed:"normal", font:"sans", reducedMotion:window.matchMedia("(prefers-reduced-motion: reduce)").matches, sound:false, ...saved};
   applySetting("theme", settings.theme, false);
   applySetting("motion", settings.motion, false);
   applySetting("accent", settings.accent, false);
