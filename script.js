@@ -118,13 +118,13 @@ function playTone(type="click") {
 function normalizeSearchText(value) {
   return String(value || "")
     .normalize("NFKD")
-    .replace(/[\\u0300-\\u036f]/g, "")
+    .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .replace(/[^a-z0-9.]+/g, " ")
     .trim();
 }
 function searchMatches(query) {
-  const tokens = normalizeSearchText(query).split(/\\s+/).filter(Boolean);
+  const tokens = normalizeSearchText(query).split(/\s+/).filter(Boolean);
   if (!tokens.length) return LINKS.map(link => ({link, score:0}));
   return LINKS.map(link => {
     const title = normalizeSearchText(link.name);
