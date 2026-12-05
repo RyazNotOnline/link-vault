@@ -175,3 +175,13 @@ body[data-theme="light"] .choice{background:rgba(0,0,0,.02)}
 body[data-view="list"] .favorite-button{top:50%;right:62px;transform:translateY(-50%)}
 body[data-view="list"] .favorite-button:hover,body[data-view="list"] .favorite-button:focus-visible{transform:translateY(calc(-50% - 1px))}
 body[data-view="list"] .card-main{padding-right:120px}
+
+/* Phase 6 — ranked search and keyboard-accessible suggestions */
+.search-wrap{position:relative;z-index:5}
+.search-wrap:has(#search-suggestions:not([hidden])){border-bottom-left-radius:10px;border-bottom-right-radius:10px}
+.search-suggestions{position:absolute;top:calc(100% + 10px);left:0;right:0;z-index:20;padding:6px;border:1px solid rgba(var(--accent-rgb),.3);border-radius:13px;background:var(--panel);box-shadow:0 18px 45px rgba(0,0,0,.32);text-align:left;backdrop-filter:blur(18px)}
+.search-suggestions[hidden]{display:none}
+.search-suggestion{width:100%;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 12px;border:0;border-radius:8px;background:transparent;color:var(--text);text-align:left;cursor:pointer;transition:background .16s}
+.search-suggestion:hover,.search-suggestion.active,.search-suggestion:focus-visible{background:rgba(var(--accent-rgb),.12);outline:none}
+.suggestion-title{font-size:12px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.search-suggestion small{font:9px "DM Mono",monospace;color:var(--muted);white-space:nowrap}
