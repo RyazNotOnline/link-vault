@@ -33,26 +33,29 @@ Deno.serve(async (request) => {
   const { data: links, error: linksError } = await serviceClient.from("links").select("id,title,url");
   if (linksError) return Response.json({ error: "Could not load links" }, { status: 500, headers: corsHeaders });
 
-  const results = [];
-  for (const link of links || []) {
+  async function checkOne(link) {
     let status = "error";
     let statusCode = null;
-    let responseMs = null;
     let errorMessage = null;
     const started = Date.now();
     try {
       const parsed = new URL(link.url);
+      const host = parsed.hostname.toLowerCase();
+      const isIpLiteral = /^\\d{1,3}(\\.\\d{1,3}){3}$/.test(host) || host.startsWith("[") || host.includes(":");
       if (!["http:", "https:"].includes(parsed.protocol) || parsed.username || parsed.password ||
-          parsed.hostname === "localhost" || parsed.hostname.endsWith(".localhost") ||
-          parsed.hostname.endsWith(".local") || parsed.hostname === "127.0.0.1" ||
-          parsed.hostname === "::1" || parsed.hostname.startsWith("10.") ||
-          parsed.hostname.startsWith("192.168.") || /^172\.(1[6-9]|2\d|3[01])\./.test(parsed.hostname)) {
-        throw new Error("Destination is not an allowed public HTTP(S) URL");
+          isIpLiteral || !host.includes(".") || host === "localhost" ||
+          host.endsWith(".localhost") || host.endsWith(".local")) {
+        throw new Error("Destination must be a public HTTP(S) domain");
       }
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 8000);
       try {
-        const response = await fetch(parsed.href, { method: "HEAD", redirect: "manual", signal: controller.signal });
+        let response = await fetch(parsed.href, { method: "HEAD", redirect: "manual", signal: controller.signal });
+        if (response.status === 405 || response.status === 501) {
+          await response.body?.cancel();
+          response = await fetch(parsed.href, { method: "GET", headers: { Range: "bytes=0-0" }, redirect: "manual", signal: controller.signal });
+          await response.body?.cancel();
+        }
         statusCode = response.status;
         status = response.status >= 200 && response.status < 300 ? "online" :
           response.status >= 300 && response.status < 400 ? "redirect" : "unavailable";
@@ -63,8 +66,14 @@ Deno.serve(async (request) => {
       errorMessage = error instanceof Error ? error.message.slice(0, 240) : "Request failed";
       status = "error";
     }
-    responseMs = Date.now() - started;
-    results.push({ link_id: link.id, status, status_code: statusCode, response_ms: responseMs, checked_at: new Date().toISOString(), error_message: errorMessage });
+    return { link_id: link.id, status, status_code: statusCode, response_ms: Date.now() - started, checked_at: new Date().toISOString(), error_message: errorMessage };
+  }
+
+  const results = [];
+  const allLinks = links || [];
+  for (let i = 0; i < allLinks.length; i += 6) {
+    const batch = await Promise.all(allLinks.slice(i, i + 6).map(checkOne));
+    results.push(...batch);
   }
 
   if (results.length) {
