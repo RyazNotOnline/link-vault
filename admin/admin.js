@@ -8,6 +8,7 @@
   const formMessage = $("#form-message");
   const list = $("#links-list");
   const historyList = $("#history-list");
+  const analyticsSummary = $("#analytics-summary");
   const deleteDialog = $("#delete-dialog");
   let client;
   let currentLinks = [];
@@ -181,6 +182,59 @@
       return false;
     }
   }
+  async function loadAnalytics() {
+    try {
+      const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().slice(0,10);
+      const {data,error} = await client.from("link_click_analytics")
+        .select("link_id,link_title,click_date,clicks")
+        .gte("click_date", since)
+        .order("click_date",{ascending:false})
+        .limit(1000);
+      if (error) throw error;
+      const totals = new Map();
+      let totalClicks = 0;
+      for (const row of data || []) {
+        const current = totals.get(row.link_id) || {title:row.link_title || "Untitled link", clicks:0};
+        current.clicks += Number(row.clicks) || 0;
+        totals.set(row.link_id,current);
+        totalClicks += Number(row.clicks) || 0;
+      }
+      analyticsSummary.replaceChildren();
+      const total = document.createElement("p");
+      total.className = "analytics-total";
+      total.textContent = totalClicks.toLocaleString() + " opens in the last 30 days";
+      analyticsSummary.append(total);
+      const ranked = [...totals.values()].sort((x,y)=>y.clicks-x.clicks).slice(0,10);
+      if (!ranked.length) {
+        const empty = document.createElement("p");
+        empty.className = "muted";
+        empty.textContent = "No link opens recorded yet. Counts will appear here as visitors open links.";
+        analyticsSummary.append(empty);
+      } else {
+        const list = document.createElement("div");
+        list.className = "analytics-list";
+        ranked.forEach(item => {
+          const row = document.createElement("div");
+          row.className = "analytics-row";
+          const title = document.createElement("strong");
+          title.textContent = item.title;
+          const count = document.createElement("span");
+          count.textContent = item.clicks.toLocaleString();
+          row.append(title,count);
+          list.append(row);
+        });
+        analyticsSummary.append(list);
+      }
+      return true;
+    } catch (error) {
+      analyticsSummary.replaceChildren();
+      const warning = document.createElement("p");
+      warning.className = "message error";
+      warning.textContent = "Analytics couldn't load: " + (error?.message || "Apply the click-analytics database migration, then refresh.");
+      analyticsSummary.append(warning);
+      return false;
+    }
+  }
   async function loadLinks() {
     message($("#dashboard-message"), "Refreshing collection…");
     try {
@@ -189,6 +243,7 @@
       currentLinks = data || [];
       renderLinks();
       await loadHistory();
+      await loadAnalytics();
       message($("#dashboard-message"), "Collection is up to date.", "success");
       return true;
     } catch (error) {
@@ -294,6 +349,7 @@
   $("#cancel-edit").addEventListener("click",resetForm);
   $("#refresh-button").addEventListener("click",loadLinks);
   $("#history-refresh").addEventListener("click",loadHistory);
+  $("#analytics-refresh").addEventListener("click",loadAnalytics);
   $("#signout-button").addEventListener("click",async () => {
     const button = $("#signout-button");
     button.disabled = true;
@@ -303,6 +359,7 @@
       currentLinks = [];
       renderLinks();
       renderHistory([]);
+      analyticsSummary.replaceChildren();
       setView(false);
       message(loginMessage,"Signed out.","success");
     } catch (error) {
@@ -332,6 +389,7 @@
         currentLinks = [];
         renderLinks();
         renderHistory([]);
+        analyticsSummary.replaceChildren();
         setView(false);
       }
     });
