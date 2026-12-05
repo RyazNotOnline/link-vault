@@ -120,8 +120,12 @@
       const time = document.createElement("time");
       time.className = "history-time";
       const date = new Date(entry.changed_at);
-      time.dateTime = date.toISOString();
-      time.textContent = date.toLocaleString(undefined, {dateStyle:"medium",timeStyle:"short"});
+      if (Number.isNaN(date.getTime())) {
+        time.textContent = "Date unavailable";
+      } else {
+        time.dateTime = date.toISOString();
+        time.textContent = date.toLocaleString(undefined, {dateStyle:"medium",timeStyle:"short"});
+      }
       main.append(heading, detail);
       row.append(main, time);
       historyList.append(row);
