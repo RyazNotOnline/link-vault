@@ -57,6 +57,18 @@ const toast = $("#toast");
 let soundEnabled = false;
 let audioContext = null;
 let toastTimer;
+const FAVORITES_KEY = "linkvault-favorites";
+function loadFavorites() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(FAVORITES_KEY) || "[]");
+    return new Set(Array.isArray(saved) ? saved.filter(id => typeof id === "string") : []);
+  } catch { return new Set(); }
+}
+let favorites = loadFavorites();
+function saveFavorites() {
+  try { localStorage.setItem(FAVORITES_KEY, JSON.stringify([...favorites])); }
+  catch { showToast("Couldn't save favorites on this device"); }
+}
 
 const accentMap = {
   violet: ["185,154,255", "#b99aff", "#8edce3"],
@@ -108,6 +120,7 @@ function renderLinks() {
   const sort = $("#sort").value;
   let items = LINKS.filter(link => `${link.name} ${link.description} ${safeDomain(link.url)}`.toLowerCase().includes(term));
   if (sort === "recent") items = items.filter(isRecentlyAdded);
+  if (sort === "favorites") items = items.filter(link => favorites.has(String(link.id)));
   if (sort === "newest" || sort === "recent") items.sort((a,b) => Date.parse(b.createdAt || 0) - Date.parse(a.createdAt || 0));
   if (sort === "az") items.sort((a,b) => a.name.localeCompare(b.name));
   if (sort === "za") items.sort((a,b) => b.name.localeCompare(a.name));
@@ -191,7 +204,23 @@ function renderLinks() {
     });
 
     anchor.addEventListener("click", () => playTone("open"));
-    card.append(anchor, copy);
+    const favorite = document.createElement("button");
+    favorite.type = "button";
+    favorite.className = "favorite-button";
+    const isFavorite = favorites.has(String(link.id));
+    favorite.textContent = isFavorite ? "★" : "☆";
+    favorite.setAttribute("aria-pressed", String(isFavorite));
+    favorite.setAttribute("aria-label", (isFavorite ? "Remove " : "Add ") + link.name + (isFavorite ? " from favorites" : " to favorites"));
+    favorite.title = isFavorite ? "Remove from favorites" : "Add to favorites";
+    favorite.addEventListener("click", () => {
+      const id = String(link.id);
+      if (favorites.has(id)) { favorites.delete(id); showToast("Removed from favorites"); }
+      else { favorites.add(id); showToast("Added to favorites"); }
+      saveFavorites();
+      renderLinks();
+      playTone();
+    });
+    card.append(anchor, favorite, copy);
     grid.append(card);
   });
   $("#link-count").textContent = collectionStatus === "ready" ? `${LINKS.length} LINKS` : collectionStatus === "loading" ? "LOADING" : "— LINKS";
@@ -220,6 +249,12 @@ function renderLinks() {
     $("#results-label").textContent = "RECENTLY ADDED";
     emptyTitle.textContent = "Nothing new just yet";
     emptyDescription.textContent = "New links will appear here for seven days after they're added.";
+    resetSearch.textContent = "Show all links";
+    resetSearch.hidden = false;
+  } else if (sort === "favorites" && items.length === 0) {
+    $("#results-label").textContent = "YOUR FAVORITES";
+    emptyTitle.textContent = "No favorites yet";
+    emptyDescription.textContent = "Tap the star on any link to save it here on this device.";
     resetSearch.textContent = "Show all links";
     resetSearch.hidden = false;
   } else {
@@ -293,7 +328,7 @@ function closeSettings() {
 
 search.addEventListener("input", renderLinks);
 $("#clear-search").addEventListener("click", () => { search.value=""; renderLinks(); search.focus(); });
-$("#reset-search").addEventListener("click", () => { search.value=""; if ($("#sort").value === "recent") $("#sort").value = "featured"; renderLinks(); });
+$("#reset-search").addEventListener("click", () => { search.value=""; if (["recent","favorites"].includes($("#sort").value)) $("#sort").value = "featured"; renderLinks(); });
 $("#sort").addEventListener("change", () => { renderLinks(); playTone(); });
 $$(".view-button").forEach(button => button.addEventListener("click", () => {
   document.body.dataset.view = button.dataset.view;
