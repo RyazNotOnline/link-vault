@@ -5,6 +5,7 @@
 */
 let LINKS = [];
 let collectionStatus = "loading";
+let publicSupabaseClient = null;
 
 async function loadLinksFromSupabase() {
   try {
@@ -18,6 +19,7 @@ async function loadLinksFromSupabase() {
       window.LINKVAULT_SUPABASE_URL,
       window.LINKVAULT_SUPABASE_KEY
     );
+    publicSupabaseClient = client;
 
     const { data, error } = await client
       .from("links")
@@ -277,7 +279,14 @@ function renderLinks() {
       }
     });
 
-    anchor.addEventListener("click", () => playTone("open"));
+    anchor.addEventListener("click", () => {
+      playTone("open");
+      if (publicSupabaseClient && link.id) {
+        publicSupabaseClient.rpc("record_link_click", {p_link_id: link.id}).then(({error}) => {
+          if (error) console.warn("Link Vault click analytics could not be recorded.", error);
+        });
+      }
+    });
     const favorite = document.createElement("button");
     favorite.type = "button";
     favorite.className = "favorite-button";
