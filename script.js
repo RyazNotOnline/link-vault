@@ -386,7 +386,13 @@ function applySetting(key, value, persist=true) {
     document.body.dataset.themeChoice = value;
   } else if (key === "motion") document.body.dataset.motion = value;
   else if (key === "card") document.body.dataset.card = value;
-  else if (key === "accent") {
+  else if (key === "speed") {
+    if (["slow", "normal", "fast"].includes(value)) document.body.dataset.speed = value;
+  } else if (key === "font") {
+    if (["sans", "system", "serif"].includes(value)) document.body.dataset.font = value;
+  } else if (key === "reducedMotion") {
+    document.body.dataset.reducedMotion = String(Boolean(value));
+  } else if (key === "accent") {
     const [rgb, main, secondary] = accentMap[value] || accentMap.violet;
     document.documentElement.style.setProperty("--accent-rgb", rgb);
     document.documentElement.style.setProperty("--accent", main);
