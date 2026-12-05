@@ -41,7 +41,7 @@ Deno.serve(async (request) => {
     try {
       const parsed = new URL(link.url);
       const host = parsed.hostname.toLowerCase();
-      const isIpLiteral = /^\\d{1,3}(\\.\\d{1,3}){3}$/.test(host) || host.startsWith("[") || host.includes(":");
+      const isIpLiteral = /^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.startsWith("[") || host.includes(":");
       if (!["http:", "https:"].includes(parsed.protocol) || parsed.username || parsed.password ||
           isIpLiteral || !host.includes(".") || host === "localhost" ||
           host.endsWith(".localhost") || host.endsWith(".local")) {
