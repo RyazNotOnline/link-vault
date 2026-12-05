@@ -1,32 +1,53 @@
 /* LINKVAULT
-   Owner-managed collection: edit the LINKS array below.
-   Visitors can search/open links and personalize their own appearance.
-   Appearance preferences are saved locally per visitor; link data is shared
-   by everyone because it is published with this file.
+   The public collection is sourced from Supabase.
+   If the database is unavailable, show an explicit unavailable state
+   rather than presenting an outdated hardcoded collection.
 */
-const LINKS = [
-  {
-    name: "Achroma 1",
-    description: "Achroma homepage — access point 1.",
-    url: "https://worldhistory32749.z13.web.core.windows.net/",
-    featured: false,
-    icon: "A"
-  },
-  {
-    name: "Achroma 2",
-    description: "Achroma homepage — access point 2.",
-    url: "https://speech21031.z13.web.core.windows.net/",
-    featured: false,
-    icon: "A"
-  },
-  {
-    name: "Achroma 3",
-    description: "Achroma homepage — access point 3.",
-    url: "https://robotics58512.z13.web.core.windows.net/",
-    featured: false,
-    icon: "A"
+let LINKS = [];
+let collectionStatus = "loading";
+
+async function loadLinksFromSupabase() {
+  try {
+    if (!window.supabase?.createClient ||
+        !window.LINKVAULT_SUPABASE_URL ||
+        !window.LINKVAULT_SUPABASE_KEY) {
+      throw new Error("Supabase client configuration is unavailable");
+    }
+
+    const client = window.supabase.createClient(
+      window.LINKVAULT_SUPABASE_URL,
+      window.LINKVAULT_SUPABASE_KEY
+    );
+
+    const { data, error } = await client
+      .from("links")
+      .select("id,title,description,url,icon,featured,sort_order,is_active,created_at")
+      .eq("is_active", true)
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: true });
+
+    if (error) throw error;
+
+    LINKS = (data || []).map(link => ({
+      id: link.id,
+      name: link.title,
+      description: link.description || "",
+      url: link.url,
+      icon: link.icon || (link.title || "L").charAt(0).toUpperCase(),
+      featured: Boolean(link.featured),
+      sortOrder: link.sort_order ?? 0,
+      createdAt: link.created_at
+    }));
+    collectionStatus = "ready";
+    renderLinks();
+  } catch (error) {
+    console.warn("Link Vault could not load its Supabase collection.", error);
+    LINKS = [];
+    collectionStatus = "unavailable";
+    renderLinks();
+    showToast("Collection unavailable — try again later");
   }
-];
+}
 
 const $ = (s, root=document) => root.querySelector(s);
 const $$ = (s, root=document) => [...root.querySelectorAll(s)];
@@ -36,6 +57,18 @@ const toast = $("#toast");
 let soundEnabled = false;
 let audioContext = null;
 let toastTimer;
+const FAVORITES_KEY = "linkvault-favorites";
+function loadFavorites() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(FAVORITES_KEY) || "[]");
+    return new Set(Array.isArray(saved) ? saved.filter(id => typeof id === "string") : []);
+  } catch { return new Set(); }
+}
+let favorites = loadFavorites();
+function saveFavorites() {
+  try { localStorage.setItem(FAVORITES_KEY, JSON.stringify([...favorites])); }
+  catch { showToast("Couldn't save favorites on this device"); }
+}
 
 const accentMap = {
   violet: ["185,154,255", "#b99aff", "#8edce3"],
@@ -45,6 +78,13 @@ const accentMap = {
   amber: ["232,182,110", "#e8b66e", "#a9d6e6"]
 };
 
+const RECENT_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
+function isRecentlyAdded(link) {
+  const timestamp = Date.parse(link.createdAt || "");
+  if (!Number.isFinite(timestamp)) return false;
+  const age = Date.now() - timestamp;
+  return age >= 0 && age <= RECENT_WINDOW_MS;
+}
 function safeDomain(url) {
   try { return new URL(url).hostname.replace(/^www\./, ""); }
   catch { return "link"; }
@@ -75,41 +115,232 @@ function playTone(type="click") {
     osc.start(now); osc.stop(now + .12);
   } catch {}
 }
+function normalizeSearchText(value) {
+  return String(value || "")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9.]+/g, " ")
+    .trim();
+}
+function searchMatches(query) {
+  const tokens = normalizeSearchText(query).split(/\s+/).filter(Boolean);
+  if (!tokens.length) return LINKS.map(link => ({link, score:0}));
+  return LINKS.map(link => {
+    const title = normalizeSearchText(link.name);
+    const description = normalizeSearchText(link.description);
+    const domain = normalizeSearchText(safeDomain(link.url));
+    const all = `${title} ${description} ${domain}`;
+    if (!tokens.every(token => all.includes(token))) return null;
+    let score = 0;
+    for (const token of tokens) {
+      if (title === token) score += 12;
+      else if (title.startsWith(token)) score += 8;
+      else if (title.includes(token)) score += 6;
+      if (domain.startsWith(token)) score += 5;
+      else if (domain.includes(token)) score += 3;
+      if (description.includes(token)) score += 1;
+    }
+    return {link, score};
+  }).filter(Boolean).sort((a,b) => b.score - a.score || a.link.name.localeCompare(b.link.name));
+}
+function hideSearchSuggestions() {
+  const panel = $("#search-suggestions");
+  panel.hidden = true;
+  search.setAttribute("aria-expanded", "false");
+  panel.replaceChildren();
+  search.removeAttribute("aria-activedescendant");
+}
+function updateSearchSuggestions() {
+  const panel = $("#search-suggestions");
+  const query = search.value.trim();
+  if (!query || document.activeElement !== search) {
+    hideSearchSuggestions();
+    return;
+  }
+  const matches = searchMatches(query).slice(0,5);
+  panel.replaceChildren();
+  if (!matches.length) {
+    hideSearchSuggestions();
+    return;
+  }
+  matches.forEach(({link}, index) => {
+    const option = document.createElement("button");
+    option.type = "button";
+    option.className = "search-suggestion";
+    option.id = `search-suggestion-${index}`;
+    option.setAttribute("role", "option");
+    option.setAttribute("aria-selected", "false");
+    const title = document.createElement("span");
+    title.className = "suggestion-title";
+    title.textContent = link.name;
+    const domain = document.createElement("small");
+    domain.textContent = safeDomain(link.url);
+    option.append(title, domain);
+    option.addEventListener("mousedown", event => event.preventDefault());
+    option.addEventListener("click", () => {
+      search.value = link.name;
+      hideSearchSuggestions();
+      renderLinks();
+      search.focus();
+    });
+    panel.append(option);
+  });
+  panel.hidden = false;
+  search.setAttribute("aria-expanded", "true");
+}
 function renderLinks() {
-  const term = search.value.trim().toLowerCase();
+  const term = search.value.trim();
   const sort = $("#sort").value;
-  let items = LINKS.filter(link => `${link.name} ${link.description} ${safeDomain(link.url)}`.toLowerCase().includes(term));
+  let items = searchMatches(term).map(match => match.link);
+  if (sort === "recent") items = items.filter(isRecentlyAdded);
+  if (sort === "favorites") items = items.filter(link => favorites.has(String(link.id)));
+  if (sort === "newest" || sort === "recent") items.sort((a,b) => Date.parse(b.createdAt || 0) - Date.parse(a.createdAt || 0));
   if (sort === "az") items.sort((a,b) => a.name.localeCompare(b.name));
   if (sort === "za") items.sort((a,b) => b.name.localeCompare(a.name));
   if (sort === "featured") items.sort((a,b) => Number(Boolean(b.featured))-Number(Boolean(a.featured)));
-  grid.innerHTML = "";
+  grid.replaceChildren();
   items.forEach((link, index) => {
-    const a = document.createElement("a");
-    a.className = "link-card";
-    a.href = link.url;
-    a.target = "_blank";
-    a.rel = "noopener noreferrer";
-    a.style.animationDelay = `${Math.min(index * 65, 260)}ms`;
-    const top = document.createElement("div"); top.className = "card-top";
-    const icon = document.createElement("span"); icon.className = "card-icon"; icon.textContent = link.icon || link.name.charAt(0).toUpperCase();
-    const arrow = document.createElement("span"); arrow.className = "card-arrow"; arrow.textContent = "↗";
+    const card = document.createElement("article");
+    card.className = "link-card";
+    card.style.animationDelay = `${Math.min(index * 65, 260)}ms`;
+
+    const anchor = document.createElement("a");
+    anchor.className = "card-main";
+    anchor.href = link.url;
+    anchor.target = "_blank";
+    anchor.rel = "noopener noreferrer";
+    anchor.setAttribute("aria-label", `Open ${link.name}`);
+
+    const top = document.createElement("div");
+    top.className = "card-top";
+    const icon = document.createElement("span");
+    icon.className = "card-icon";
+    icon.textContent = link.icon || (link.name || "L").charAt(0).toUpperCase();
+    icon.setAttribute("aria-hidden", "true");
+    const arrow = document.createElement("span");
+    arrow.className = "card-arrow";
+    arrow.textContent = "↗";
+    arrow.setAttribute("aria-hidden", "true");
     top.append(icon, arrow);
-    const info = document.createElement("div"); info.className = "card-info";
-    const title = document.createElement("h2"); title.className = "card-title"; title.textContent = link.name;
-    const desc = document.createElement("p"); desc.className = "card-description"; desc.textContent = link.description || "";
-    const domain = document.createElement("div"); domain.className = "card-domain"; domain.textContent = safeDomain(link.url);
-    info.append(title, desc, domain); a.append(top, info);
-    a.addEventListener("click", () => playTone("open"));
-    grid.append(a);
+
+    const info = document.createElement("div");
+    info.className = "card-info";
+    const titleRow = document.createElement("div");
+    titleRow.className = "card-title-row";
+    const title = document.createElement("h2");
+    title.className = "card-title";
+    title.textContent = link.name;
+    titleRow.append(title);
+    if (isRecentlyAdded(link)) {
+      const badge = document.createElement("span");
+      badge.className = "new-badge";
+      badge.textContent = "NEW";
+      badge.setAttribute("aria-label", "Recently added");
+      titleRow.append(badge);
+    }
+    const desc = document.createElement("p");
+    desc.className = "card-description";
+    desc.textContent = link.description || "";
+    const domain = document.createElement("div");
+    domain.className = "card-domain";
+    domain.textContent = safeDomain(link.url);
+    info.append(titleRow, desc, domain);
+    anchor.append(top, info);
+
+    const copy = document.createElement("button");
+    copy.type = "button";
+    copy.className = "copy-button";
+    copy.textContent = "⧉ Copy";
+    copy.setAttribute("aria-label", `Copy link to ${link.name}`);
+    copy.title = "Copy link";
+    copy.addEventListener("click", async () => {
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(link.url);
+        } else {
+          const temporary = document.createElement("textarea");
+          temporary.value = link.url;
+          temporary.setAttribute("readonly", "");
+          temporary.style.position = "fixed";
+          temporary.style.opacity = "0";
+          document.body.append(temporary);
+          temporary.select();
+          const copied = document.execCommand("copy");
+          temporary.remove();
+          if (!copied) throw new Error("Clipboard unavailable");
+        }
+        showToast("Link copied");
+        playTone();
+      } catch {
+        showToast("Couldn't copy this link");
+      }
+    });
+
+    anchor.addEventListener("click", () => playTone("open"));
+    const favorite = document.createElement("button");
+    favorite.type = "button";
+    favorite.className = "favorite-button";
+    const isFavorite = favorites.has(String(link.id));
+    favorite.textContent = isFavorite ? "★" : "☆";
+    favorite.setAttribute("aria-pressed", String(isFavorite));
+    favorite.setAttribute("aria-label", (isFavorite ? "Remove " : "Add ") + link.name + (isFavorite ? " from favorites" : " to favorites"));
+    favorite.title = isFavorite ? "Remove from favorites" : "Add to favorites";
+    favorite.addEventListener("click", () => {
+      const id = String(link.id);
+      if (favorites.has(id)) { favorites.delete(id); showToast("Removed from favorites"); }
+      else { favorites.add(id); showToast("Added to favorites"); }
+      saveFavorites();
+      renderLinks();
+      playTone();
+    });
+    card.append(anchor, favorite, copy);
+    grid.append(card);
   });
-  $("#link-count").textContent = `${LINKS.length} LINKS`;
-  $("#results-count").textContent = `${String(items.length).padStart(2,"0")} RESULTS`;
-  $("#results-label").textContent = term ? "SEARCH RESULTS" : "SHOWING ALL LINKS";
-  $("#empty-state").hidden = items.length !== 0;
+  $("#link-count").textContent = collectionStatus === "ready" ? `${LINKS.length} LINKS` : collectionStatus === "loading" ? "LOADING" : "— LINKS";
+  $("#results-count").textContent = collectionStatus === "ready" ? `${String(items.length).padStart(2,"0")} RESULTS` : "—";
+  const emptyState = $("#empty-state");
+  const emptyTitle = $("h2", emptyState);
+  const emptyDescription = $("p", emptyState);
+  const resetSearch = $("#reset-search");
+  if (collectionStatus === "loading") {
+    $("#results-label").textContent = "LOADING COLLECTION";
+    emptyTitle.textContent = "Loading collection…";
+    emptyDescription.textContent = "Fetching the latest links.";
+    resetSearch.hidden = true;
+  } else if (collectionStatus === "unavailable") {
+    $("#results-label").textContent = "COLLECTION UNAVAILABLE";
+    emptyTitle.textContent = "Unable to load Link Vault";
+    emptyDescription.textContent = "The collection service couldn't be reached. Please try again later.";
+    resetSearch.hidden = true;
+  } else if (term && items.length === 0) {
+    $("#results-label").textContent = "SEARCH RESULTS";
+    emptyTitle.textContent = "No matches found";
+    emptyDescription.textContent = "Try another search. The link you're looking for might be hiding in plain sight.";
+    resetSearch.textContent = "Clear search";
+    resetSearch.hidden = false;
+  } else if (sort === "recent" && items.length === 0) {
+    $("#results-label").textContent = "RECENTLY ADDED";
+    emptyTitle.textContent = "Nothing new just yet";
+    emptyDescription.textContent = "New links will appear here for seven days after they're added.";
+    resetSearch.textContent = "Show all links";
+    resetSearch.hidden = false;
+  } else if (sort === "favorites" && items.length === 0) {
+    $("#results-label").textContent = "YOUR FAVORITES";
+    emptyTitle.textContent = "No favorites yet";
+    emptyDescription.textContent = "Tap the star on any link to save it here on this device.";
+    resetSearch.textContent = "Show all links";
+    resetSearch.hidden = false;
+  } else {
+    $("#results-label").textContent = sort === "recent" ? "RECENTLY ADDED" : sort === "favorites" ? "YOUR FAVORITES" : "SHOWING ALL LINKS";
+    emptyTitle.textContent = "No links published";
+    emptyDescription.textContent = "There aren't any links in the collection right now.";
+    resetSearch.hidden = true;
+  }
+  emptyState.hidden = items.length !== 0;
   grid.hidden = items.length === 0;
   $("#clear-search").style.display = search.value ? "block" : "none";
 }
-
 function loadSettings() {
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem("linkvault-settings") || "{}"); } catch {}
@@ -169,9 +400,40 @@ function closeSettings() {
   playTone();
 }
 
-search.addEventListener("input", renderLinks);
-$("#clear-search").addEventListener("click", () => { search.value=""; renderLinks(); search.focus(); });
-$("#reset-search").addEventListener("click", () => { search.value=""; renderLinks(); });
+let activeSuggestionIndex = -1;
+search.addEventListener("input", () => {
+  activeSuggestionIndex = -1;
+  renderLinks();
+  updateSearchSuggestions();
+});
+search.addEventListener("focus", updateSearchSuggestions);
+search.addEventListener("blur", () => setTimeout(hideSearchSuggestions, 120));
+search.addEventListener("keydown", event => {
+  const options = $(".search-suggestion", $("#search-suggestions"));
+  if (event.key === "ArrowDown" && options.length) {
+    event.preventDefault();
+    activeSuggestionIndex = (activeSuggestionIndex + 1) % options.length;
+  } else if (event.key === "ArrowUp" && options.length) {
+    event.preventDefault();
+    activeSuggestionIndex = (activeSuggestionIndex - 1 + options.length) % options.length;
+  } else if (event.key === "Enter" && activeSuggestionIndex >= 0 && options[activeSuggestionIndex]) {
+    event.preventDefault();
+    options[activeSuggestionIndex].click();
+    activeSuggestionIndex = -1;
+  } else if (event.key === "Escape") {
+    hideSearchSuggestions();
+    activeSuggestionIndex = -1;
+  }
+  options.forEach((option, index) => {
+    const active = index === activeSuggestionIndex;
+    option.classList.toggle("active", active);
+    option.setAttribute("aria-selected", String(active));
+  });
+  if (activeSuggestionIndex >= 0) search.setAttribute("aria-activedescendant", options[activeSuggestionIndex].id);
+  else search.removeAttribute("aria-activedescendant");
+});
+$("#clear-search").addEventListener("click", () => { search.value=""; hideSearchSuggestions(); renderLinks(); search.focus(); });
+$("#reset-search").addEventListener("click", () => { search.value=""; hideSearchSuggestions(); if (["recent","favorites"].includes($("#sort").value)) $("#sort").value = "featured"; renderLinks(); });
 $("#sort").addEventListener("change", () => { renderLinks(); playTone(); });
 $$(".view-button").forEach(button => button.addEventListener("click", () => {
   document.body.dataset.view = button.dataset.view;
@@ -203,3 +465,4 @@ $("#reset-settings").addEventListener("click", () => {
 $("#footer-date").textContent = "EST. 2026";
 loadSettings();
 renderLinks();
+loadLinksFromSupabase();

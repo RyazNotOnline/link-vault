@@ -1,0 +1,28 @@
+name: Validate Link Vault
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, feature/supabase-admin-foundation, feature/better-link-cards]
+
+permissions:
+  contents: read
+
+jobs:
+  javascript:
+    name: JavaScript syntax
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check public site script
+        run: node --check script.js
+      - name: Check admin script
+        run: node --check admin/admin.js
+      - name: Check public configuration
+        run: node --check supabase-config.js
