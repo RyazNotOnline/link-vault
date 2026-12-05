@@ -115,10 +115,82 @@ function playTone(type="click") {
     osc.start(now); osc.stop(now + .12);
   } catch {}
 }
+function normalizeSearchText(value) {
+  return String(value || "")
+    .normalize("NFKD")
+    .replace(/[\\u0300-\\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9.]+/g, " ")
+    .trim();
+}
+function searchMatches(query) {
+  const tokens = normalizeSearchText(query).split(/\\s+/).filter(Boolean);
+  if (!tokens.length) return LINKS.map(link => ({link, score:0}));
+  return LINKS.map(link => {
+    const title = normalizeSearchText(link.name);
+    const description = normalizeSearchText(link.description);
+    const domain = normalizeSearchText(safeDomain(link.url));
+    const all = `${title} ${description} ${domain}`;
+    if (!tokens.every(token => all.includes(token))) return null;
+    let score = 0;
+    for (const token of tokens) {
+      if (title === token) score += 12;
+      else if (title.startsWith(token)) score += 8;
+      else if (title.includes(token)) score += 6;
+      if (domain.startsWith(token)) score += 5;
+      else if (domain.includes(token)) score += 3;
+      if (description.includes(token)) score += 1;
+    }
+    return {link, score};
+  }).filter(Boolean).sort((a,b) => b.score - a.score || a.link.name.localeCompare(b.link.name));
+}
+function hideSearchSuggestions() {
+  const panel = $("#search-suggestions");
+  panel.hidden = true;
+  panel.replaceChildren();
+  search.removeAttribute("aria-activedescendant");
+}
+function updateSearchSuggestions() {
+  const panel = $("#search-suggestions");
+  const query = search.value.trim();
+  if (!query || document.activeElement !== search) {
+    hideSearchSuggestions();
+    return;
+  }
+  const matches = searchMatches(query).slice(0,5);
+  panel.replaceChildren();
+  if (!matches.length) {
+    hideSearchSuggestions();
+    return;
+  }
+  matches.forEach(({link}, index) => {
+    const option = document.createElement("button");
+    option.type = "button";
+    option.className = "search-suggestion";
+    option.id = `search-suggestion-${index}`;
+    option.setAttribute("role", "option");
+    option.setAttribute("aria-selected", "false");
+    const title = document.createElement("span");
+    title.className = "suggestion-title";
+    title.textContent = link.name;
+    const domain = document.createElement("small");
+    domain.textContent = safeDomain(link.url);
+    option.append(title, domain);
+    option.addEventListener("mousedown", event => event.preventDefault());
+    option.addEventListener("click", () => {
+      search.value = link.name;
+      hideSearchSuggestions();
+      renderLinks();
+      search.focus();
+    });
+    panel.append(option);
+  });
+  panel.hidden = false;
+}
 function renderLinks() {
-  const term = search.value.trim().toLowerCase();
+  const term = search.value.trim();
   const sort = $("#sort").value;
-  let items = LINKS.filter(link => `${link.name} ${link.description} ${safeDomain(link.url)}`.toLowerCase().includes(term));
+  let items = searchMatches(term).map(match => match.link);
   if (sort === "recent") items = items.filter(isRecentlyAdded);
   if (sort === "favorites") items = items.filter(link => favorites.has(String(link.id)));
   if (sort === "newest" || sort === "recent") items.sort((a,b) => Date.parse(b.createdAt || 0) - Date.parse(a.createdAt || 0));
@@ -326,9 +398,40 @@ function closeSettings() {
   playTone();
 }
 
-search.addEventListener("input", renderLinks);
-$("#clear-search").addEventListener("click", () => { search.value=""; renderLinks(); search.focus(); });
-$("#reset-search").addEventListener("click", () => { search.value=""; if (["recent","favorites"].includes($("#sort").value)) $("#sort").value = "featured"; renderLinks(); });
+let activeSuggestionIndex = -1;
+search.addEventListener("input", () => {
+  activeSuggestionIndex = -1;
+  renderLinks();
+  updateSearchSuggestions();
+});
+search.addEventListener("focus", updateSearchSuggestions);
+search.addEventListener("blur", () => setTimeout(hideSearchSuggestions, 120));
+search.addEventListener("keydown", event => {
+  const options = $(".search-suggestion", $("#search-suggestions"));
+  if (event.key === "ArrowDown" && options.length) {
+    event.preventDefault();
+    activeSuggestionIndex = (activeSuggestionIndex + 1) % options.length;
+  } else if (event.key === "ArrowUp" && options.length) {
+    event.preventDefault();
+    activeSuggestionIndex = (activeSuggestionIndex - 1 + options.length) % options.length;
+  } else if (event.key === "Enter" && activeSuggestionIndex >= 0 && options[activeSuggestionIndex]) {
+    event.preventDefault();
+    options[activeSuggestionIndex].click();
+    activeSuggestionIndex = -1;
+  } else if (event.key === "Escape") {
+    hideSearchSuggestions();
+    activeSuggestionIndex = -1;
+  }
+  options.forEach((option, index) => {
+    const active = index === activeSuggestionIndex;
+    option.classList.toggle("active", active);
+    option.setAttribute("aria-selected", String(active));
+  });
+  if (activeSuggestionIndex >= 0) search.setAttribute("aria-activedescendant", options[activeSuggestionIndex].id);
+  else search.removeAttribute("aria-activedescendant");
+});
+$("#clear-search").addEventListener("click", () => { search.value=""; hideSearchSuggestions(); renderLinks(); search.focus(); });
+$("#reset-search").addEventListener("click", () => { search.value=""; hideSearchSuggestions(); if (["recent","favorites"].includes($("#sort").value)) $("#sort").value = "featured"; renderLinks(); });
 $("#sort").addEventListener("change", () => { renderLinks(); playTone(); });
 $$(".view-button").forEach(button => button.addEventListener("click", () => {
   document.body.dataset.view = button.dataset.view;
