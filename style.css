@@ -185,3 +185,18 @@ body[data-view="list"] .card-main{padding-right:120px}
 .search-suggestion:hover,.search-suggestion.active,.search-suggestion:focus-visible{background:rgba(var(--accent-rgb),.12);outline:none}
 .suggestion-title{font-size:12px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .search-suggestion small{font:9px "DM Mono",monospace;color:var(--muted);white-space:nowrap}
+
+/* Expanded appearance controls */
+body[data-font="system"]{font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body[data-font="serif"]{font-family:Georgia,"Times New Roman",serif}
+body[data-speed="slow"] .aurora-one{animation-duration:34s}
+body[data-speed="slow"] .aurora-two{animation-duration:40s}
+body[data-speed="slow"] .aurora-three{animation-duration:46s}
+body[data-speed="normal"] .aurora-one{animation-duration:24s}
+body[data-speed="normal"] .aurora-two{animation-duration:29s}
+body[data-speed="normal"] .aurora-three{animation-duration:34s}
+body[data-speed="fast"] .aurora-one{animation-duration:15s}
+body[data-speed="fast"] .aurora-two{animation-duration:19s}
+body[data-speed="fast"] .aurora-three{animation-duration:22s}
+body[data-reduced-motion="true"] *,body[data-reduced-motion="true"] *::before,body[data-reduced-motion="true"] *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
+@media(prefers-reduced-motion:reduce){body:not([data-reduced-motion="false"]) *,body:not([data-reduced-motion="false"]) *::before,body:not([data-reduced-motion="false"]) *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}

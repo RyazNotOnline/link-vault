@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, feature/supabase-admin-foundation, feature/better-link-cards]
+    branches: [main, feature/supabase-admin-foundation, feature/better-link-cards, feature/appearance-status-analytics]
 
 permissions:
   contents: read

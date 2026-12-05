@@ -69,6 +69,20 @@
         </div>
         <div id="history-list" class="history-list" aria-live="polite"><p class="muted">Loading history…</p></div>
       </section>
+      <section class="panel history-panel status-panel" aria-labelledby="status-title">
+        <div class="panel-heading">
+          <div><div class="eyebrow">DESTINATION HEALTH</div><h2 id="status-title">Link status</h2><p class="muted history-intro">Manual checks of each saved destination. Redirects are reported separately.</p></div>
+          <button id="check-links-button" class="quiet-button" type="button">↻ Check all links</button>
+        </div>
+        <div id="link-status-list" class="status-list" aria-live="polite"><p class="muted">No checks yet.</p></div>
+      </section>
+      <section class="panel history-panel analytics-panel" aria-labelledby="analytics-title">
+        <div class="panel-heading">
+          <div><div class="eyebrow">COLLECTION INSIGHTS</div><h2 id="analytics-title">Link analytics</h2><p class="muted history-intro">Aggregate link opens by link. No visitor profiles or IP addresses are stored.</p></div>
+          <button id="analytics-refresh" class="quiet-button" type="button">↻ Refresh</button>
+        </div>
+        <div id="analytics-summary" class="analytics-summary" aria-live="polite"><p class="muted">Loading analytics…</p></div>
+      </section>
       <p id="dashboard-message" class="message global-message" role="status"></p>
       <a class="back-link" href="../">← View public collection</a>
     </section>

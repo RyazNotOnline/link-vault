@@ -8,6 +8,8 @@
   const formMessage = $("#form-message");
   const list = $("#links-list");
   const historyList = $("#history-list");
+  const analyticsSummary = $("#analytics-summary");
+  const statusList = $("#link-status-list");
   const deleteDialog = $("#delete-dialog");
   let client;
   let currentLinks = [];
@@ -181,6 +183,126 @@
       return false;
     }
   }
+  function renderLinkChecks(checks) {
+    statusList.replaceChildren();
+    const byId = new Map((checks || []).map(item => [item.link_id,item]));
+    if (!currentLinks.length) {
+      const empty = document.createElement("p");
+      empty.className = "muted";
+      empty.textContent = "Add links before checking their status.";
+      statusList.append(empty);
+      return;
+    }
+    currentLinks.forEach(link => {
+      const result = byId.get(link.id);
+      const row = document.createElement("div");
+      row.className = "status-row";
+      const title = document.createElement("strong");
+      title.textContent = link.title;
+      const state = document.createElement("span");
+      state.className = "status-pill " + (result?.status || "pending");
+      state.textContent = result ? result.status : "not checked";
+      const meta = document.createElement("small");
+      if (result?.checked_at) {
+        const date = new Date(result.checked_at);
+        meta.textContent = "Checked " + (Number.isNaN(date.getTime()) ? "date unavailable" : date.toLocaleString()) +
+          (result.status_code ? " · HTTP " + result.status_code : "") +
+          (result.response_ms != null ? " · " + result.response_ms + " ms" : "");
+      } else {
+        meta.textContent = result?.error_message || "Run a check to see the latest result.";
+      }
+      const main = document.createElement("div");
+      main.className = "status-meta";
+      main.append(title,meta);
+      row.append(main,state);
+      statusList.append(row);
+    });
+  }
+  async function loadLinkChecks() {
+    try {
+      const {data,error} = await client.from("link_checks")
+        .select("link_id,status,status_code,response_ms,checked_at,error_message");
+      if (error) throw error;
+      renderLinkChecks(data || []);
+      return true;
+    } catch (error) {
+      statusList.replaceChildren();
+      const warning = document.createElement("p");
+      warning.className = "message error";
+      warning.textContent = "Link status couldn't load: " + (error?.message || "Apply the link-check migration and deploy the check-links Edge Function.");
+      statusList.append(warning);
+      return false;
+    }
+  }
+  async function runLinkChecks() {
+    const button = $("#check-links-button");
+    button.disabled = true;
+    button.textContent = "Checking…";
+    try {
+      const {data,error} = await client.functions.invoke("check-links");
+      if (error) throw error;
+      await loadLinkChecks();
+      message($("#dashboard-message"), "Checked " + (data?.checked ?? 0) + " destinations.", "success");
+    } catch (error) {
+      message($("#dashboard-message"), "Link check failed: " + (error?.message || "Deploy the check-links Edge Function and apply its migration first."), "error");
+    } finally {
+      button.disabled = false;
+      button.textContent = "↻ Check all links";
+    }
+  }
+  async function loadAnalytics() {
+    try {
+      const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().slice(0,10);
+      const {data,error} = await client.from("link_click_analytics")
+        .select("link_id,link_title,click_date,clicks")
+        .gte("click_date", since)
+        .order("click_date",{ascending:false})
+        .limit(1000);
+      if (error) throw error;
+      const totals = new Map();
+      let totalClicks = 0;
+      for (const row of data || []) {
+        const current = totals.get(row.link_id) || {title:row.link_title || "Untitled link", clicks:0};
+        current.clicks += Number(row.clicks) || 0;
+        totals.set(row.link_id,current);
+        totalClicks += Number(row.clicks) || 0;
+      }
+      analyticsSummary.replaceChildren();
+      const total = document.createElement("p");
+      total.className = "analytics-total";
+      total.textContent = totalClicks.toLocaleString() + " opens in the last 30 days";
+      analyticsSummary.append(total);
+      const ranked = [...totals.values()].sort((x,y)=>y.clicks-x.clicks).slice(0,10);
+      if (!ranked.length) {
+        const empty = document.createElement("p");
+        empty.className = "muted";
+        empty.textContent = "No link opens recorded yet. Counts will appear here as visitors open links.";
+        analyticsSummary.append(empty);
+      } else {
+        const list = document.createElement("div");
+        list.className = "analytics-list";
+        ranked.forEach(item => {
+          const row = document.createElement("div");
+          row.className = "analytics-row";
+          const title = document.createElement("strong");
+          title.textContent = item.title;
+          const count = document.createElement("span");
+          count.textContent = item.clicks.toLocaleString();
+          row.append(title,count);
+          list.append(row);
+        });
+        analyticsSummary.append(list);
+      }
+      return true;
+    } catch (error) {
+      analyticsSummary.replaceChildren();
+      const warning = document.createElement("p");
+      warning.className = "message error";
+      warning.textContent = "Analytics couldn't load: " + (error?.message || "Apply the click-analytics database migration, then refresh.");
+      analyticsSummary.append(warning);
+      return false;
+    }
+  }
   async function loadLinks() {
     message($("#dashboard-message"), "Refreshing collection…");
     try {
@@ -189,6 +311,8 @@
       currentLinks = data || [];
       renderLinks();
       await loadHistory();
+      await loadAnalytics();
+      await loadLinkChecks();
       message($("#dashboard-message"), "Collection is up to date.", "success");
       return true;
     } catch (error) {
@@ -294,6 +418,8 @@
   $("#cancel-edit").addEventListener("click",resetForm);
   $("#refresh-button").addEventListener("click",loadLinks);
   $("#history-refresh").addEventListener("click",loadHistory);
+  $("#analytics-refresh").addEventListener("click",loadAnalytics);
+  $("#check-links-button").addEventListener("click",runLinkChecks);
   $("#signout-button").addEventListener("click",async () => {
     const button = $("#signout-button");
     button.disabled = true;
@@ -303,6 +429,8 @@
       currentLinks = [];
       renderLinks();
       renderHistory([]);
+      analyticsSummary.replaceChildren();
+      statusList.replaceChildren();
       setView(false);
       message(loginMessage,"Signed out.","success");
     } catch (error) {
@@ -332,6 +460,8 @@
         currentLinks = [];
         renderLinks();
         renderHistory([]);
+        analyticsSummary.replaceChildren();
+        statusList.replaceChildren();
         setView(false);
       }
     });

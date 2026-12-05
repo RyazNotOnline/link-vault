@@ -5,6 +5,7 @@
 */
 let LINKS = [];
 let collectionStatus = "loading";
+let publicSupabaseClient = null;
 
 async function loadLinksFromSupabase() {
   try {
@@ -18,6 +19,7 @@ async function loadLinksFromSupabase() {
       window.LINKVAULT_SUPABASE_URL,
       window.LINKVAULT_SUPABASE_KEY
     );
+    publicSupabaseClient = client;
 
     const { data, error } = await client
       .from("links")
@@ -277,7 +279,14 @@ function renderLinks() {
       }
     });
 
-    anchor.addEventListener("click", () => playTone("open"));
+    anchor.addEventListener("click", () => {
+      playTone("open");
+      if (publicSupabaseClient && link.id) {
+        publicSupabaseClient.rpc("record_link_click", {p_link_id: link.id}).then(({error}) => {
+          if (error) console.warn("Link Vault click analytics could not be recorded.", error);
+        });
+      }
+    });
     const favorite = document.createElement("button");
     favorite.type = "button";
     favorite.className = "favorite-button";
@@ -344,11 +353,15 @@ function renderLinks() {
 function loadSettings() {
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem("linkvault-settings") || "{}"); } catch {}
-  const settings = {theme:"dark", motion:"aurora", accent:"violet", card:"glass", sound:false, ...saved};
+  const settings = {theme:"dark", motion:"aurora", accent:"violet", card:"glass", speed:"normal", font:"sans", reducedMotion:window.matchMedia("(prefers-reduced-motion: reduce)").matches, sound:false, ...saved};
   applySetting("theme", settings.theme, false);
   applySetting("motion", settings.motion, false);
   applySetting("accent", settings.accent, false);
   applySetting("card", settings.card, false);
+  applySetting("speed", settings.speed, false);
+  applySetting("font", settings.font, false);
+  applySetting("reducedMotion", settings.reducedMotion, false);
+  $("#reduced-motion-toggle").setAttribute("aria-checked", String(Boolean(settings.reducedMotion)));
   soundEnabled = Boolean(settings.sound);
   $("#sound-toggle").setAttribute("aria-checked", String(soundEnabled));
   syncChoices();
@@ -359,6 +372,9 @@ function saveSettings() {
     motion: document.body.dataset.motion,
     accent: document.documentElement.dataset.accent || "violet",
     card: document.body.dataset.card,
+    speed: document.body.dataset.speed || "normal",
+    font: document.body.dataset.font || "sans",
+    reducedMotion: document.body.dataset.reducedMotion === "true",
     sound: soundEnabled
   };
   try { localStorage.setItem("linkvault-settings", JSON.stringify(data)); } catch {}
@@ -385,7 +401,9 @@ function syncChoices() {
     const key = group.dataset.setting;
     const current = key === "theme" ? (document.body.dataset.themeChoice || document.body.dataset.theme) :
       key === "motion" ? document.body.dataset.motion :
-      key === "card" ? document.body.dataset.card : document.documentElement.dataset.accent || "violet";
+      key === "card" ? document.body.dataset.card :
+      key === "speed" ? (document.body.dataset.speed || "normal") :
+      key === "font" ? (document.body.dataset.font || "sans") : document.documentElement.dataset.accent || "violet";
     $$("[data-value]", group).forEach(button => button.classList.toggle("active", button.dataset.value === current));
   });
 }
@@ -450,6 +468,11 @@ document.addEventListener("keydown", e => {
 $$("[data-setting]").forEach(group => $$("[data-value]",group).forEach(button => {
   button.addEventListener("click", () => applySetting(group.dataset.setting, button.dataset.value));
 }));
+$("#reduced-motion-toggle").addEventListener("click", () => {
+  const enabled = $("#reduced-motion-toggle").getAttribute("aria-checked") !== "true";
+  $("#reduced-motion-toggle").setAttribute("aria-checked", String(enabled));
+  applySetting("reducedMotion", enabled);
+});
 $("#sound-toggle").addEventListener("click", () => {
   soundEnabled = !soundEnabled;
   $("#sound-toggle").setAttribute("aria-checked", String(soundEnabled));
