@@ -36,11 +36,11 @@ begin
     return;
   end if;
 
-  insert into public.link_click_analytics (link_id, link_title, click_date, clicks)
+  insert into public.link_click_analytics as current (link_id, link_title, click_date, clicks)
   values (p_link_id, active_title, timezone('utc', now())::date, 1)
   on conflict (link_id, click_date)
   do update set
-    clicks = public.link_click_analytics.clicks + 1,
+    clicks = current.clicks + 1,
     link_title = excluded.link_title;
 end;
 $function$;
