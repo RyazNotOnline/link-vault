@@ -258,7 +258,7 @@ function renderLinks() {
     resetSearch.textContent = "Show all links";
     resetSearch.hidden = false;
   } else {
-    $("#results-label").textContent = sort === "recent" ? "RECENTLY ADDED" : "SHOWING ALL LINKS";
+    $("#results-label").textContent = sort === "recent" ? "RECENTLY ADDED" : sort === "favorites" ? "YOUR FAVORITES" : "SHOWING ALL LINKS";
     emptyTitle.textContent = "No links published";
     emptyDescription.textContent = "There aren't any links in the collection right now.";
     resetSearch.hidden = true;
