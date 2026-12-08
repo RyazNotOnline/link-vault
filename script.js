@@ -92,14 +92,20 @@ function safeDomain(url) {
   try { return new URL(url).hostname.replace(/^www\./, ""); }
   catch { return "link"; }
 }
-function identityVariant(name) {
-  const value = String(name || "Link").trim().toLowerCase();
-  let hash = 2166136261;
-  for (let i = 0; i < value.length; i++) {
-    hash ^= value.charCodeAt(i);
-    hash = Math.imul(hash, 16777619);
-  }
-  return (hash >>> 0) % 6;
+function identityLetter(name) {
+  const first = Array.from(String(name || "Link").trim())[0] || "L";
+  const normalized = first.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
+  return /^[A-Z]$/.test(normalized) ? normalized : "•";
+}
+function identityClass(name) {
+  const letter = identityLetter(name);
+  return /^[A-Z]$/.test(letter) ? "identity-" + letter.toLowerCase() : "identity-other";
+}
+function renderLinkIdentity(node, name) {
+  node.replaceChildren();
+  node.classList.remove("identity-other", ...Array.from({length:26}, (_,i) => "identity-" + String.fromCharCode(97+i)));
+  node.classList.add("identity-letter", identityClass(name));
+  node.textContent = identityLetter(name);
 }
 function renderLinkIdentity(node, name) {
   const title = String(name || "Link").trim();
