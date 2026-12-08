@@ -231,7 +231,7 @@ function openLinkDetails(link, trigger) {
   $("#detail-open").href = link.url;
   const rating = $("#detail-rating");
   rating.hidden = !(Number.isInteger(link.rating) && link.rating >= 1 && link.rating <= 5);
-  rating.textContent = rating.hidden ? "" : "★".repeat(link.rating) + "☆".repeat(5-link.rating) + "  ·  OWNER RATING";
+  rating.textContent = rating.hidden ? "" : "★".repeat(link.rating) + "☆".repeat(5-link.rating) + "  ·  RATING";
   panel.hidden = false;
   backdrop.hidden = false;
   document.body.classList.add("detail-open");
@@ -332,7 +332,7 @@ function renderLinks() {
       const rating = document.createElement("span");
       rating.className = "quality-rating";
       rating.textContent = "★".repeat(link.rating) + "☆".repeat(5 - link.rating);
-      rating.setAttribute("aria-label", "Owner rating: " + link.rating + " out of 5");
+      rating.setAttribute("aria-label", "Rating: " + link.rating + " out of 5");
       titleRow.append(rating);
     }
     if (isRecentlyAdded(link)) {
@@ -499,7 +499,7 @@ async function loadPublicArchive() {
         ratingNode = document.createElement("div");
         ratingNode.className = "quality-rating archive-rating";
         ratingNode.textContent = "★".repeat(entry.rating) + "☆".repeat(5 - entry.rating);
-        ratingNode.setAttribute("aria-label", "Owner rating: " + entry.rating + " out of 5");
+        ratingNode.setAttribute("aria-label", "Rating: " + entry.rating + " out of 5");
       }
       const date = document.createElement("time");
       date.className = "archive-date";
