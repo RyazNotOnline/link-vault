@@ -199,3 +199,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
  .row-actions{margin-left:auto}
  .history-panel{margin-top:13px}
 }
+
+
+/* V3.2 Phase 2 — identity editor and favicon previews */
+.identity-editor{display:grid;gap:8px;align-content:start}
+.identity-editor select{width:100%}
+.icon-preview span{overflow:hidden}
+.icon-preview img{display:block;width:100%;height:100%;max-width:34px;max-height:34px;object-fit:contain;border-radius:8px;background:rgba(255,255,255,.94);padding:3px}
+.link-icon{overflow:hidden}
+.link-icon img{display:block;width:100%;height:100%;object-fit:contain;padding:4px;border-radius:inherit;background:rgba(255,255,255,.94)}
