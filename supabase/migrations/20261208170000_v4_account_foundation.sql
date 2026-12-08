@@ -5,6 +5,7 @@ create table public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   username text not null,
   username_normalized text not null,
+  contact_email text,
   recovery_code_hash text not null,
   recovery_code_rotated_at timestamptz not null default now(),
   created_at timestamptz not null default now(),
