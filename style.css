@@ -955,3 +955,78 @@ body[data-theme="light"] .detail-copy{background:rgba(35,28,60,.04);color:var(--
  @keyframes detailSheet{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
 }
 @media(prefers-reduced-motion:reduce){.detail-backdrop,.link-detail-panel{animation:none!important}.detail-open{transition:none!important}}
+
+
+/* V3.2 Phase 4 — layered ambient environment */
+.particle-field{
+  position:absolute;inset:-22%;opacity:0;pointer-events:none;
+  background-image:
+    radial-gradient(1.2px 1.2px at 8% 16%,rgba(224,218,255,.85) 98%,transparent),
+    radial-gradient(1px 1px at 34% 72%,rgba(161,213,236,.8) 98%,transparent),
+    radial-gradient(1.6px 1.6px at 68% 28%,rgba(231,221,255,.9) 98%,transparent),
+    radial-gradient(1px 1px at 88% 84%,rgba(167,205,239,.75) 98%,transparent),
+    radial-gradient(1.2px 1.2px at 52% 48%,rgba(255,255,255,.7) 98%,transparent);
+  background-size:310px 280px,390px 340px,470px 390px,350px 310px,530px 440px;
+  background-position:0 0,70px 30px,130px 90px,40px 160px,190px 50px;
+  animation:particleVoyage 58s linear infinite;
+  will-change:transform;
+}
+.ambient-ribbon{
+  position:absolute;width:92vw;height:34vw;max-height:480px;min-height:190px;
+  left:8%;top:30%;border-radius:50%;filter:blur(54px);opacity:0;
+  background:linear-gradient(112deg,transparent 8%,rgba(var(--accent-rgb),.22) 34%,rgba(72,178,190,.16) 58%,transparent 86%);
+  transform:rotate(-17deg);animation:ribbonFloat 32s ease-in-out infinite alternate;
+  pointer-events:none;will-change:transform;
+}
+.cursor-aura{
+  position:absolute;inset:0;opacity:0;pointer-events:none;
+  background:radial-gradient(520px circle at var(--pointer-x,50%) var(--pointer-y,50%),rgba(var(--accent-rgb),.13),rgba(71,164,185,.045) 38%,transparent 72%);
+  transition:opacity .65s ease;mix-blend-mode:screen;
+}
+body.ambient-pointer-active .cursor-aura{opacity:1}
+body[data-motion="aurora"] .particle-field{opacity:.14}
+body[data-motion="aurora"] .ambient-ribbon{opacity:.22}
+body[data-motion="stars"] .particle-field{opacity:.42}
+body[data-motion="stars"] .ambient-ribbon{opacity:.08}
+body[data-motion="deep-space"] .particle-field{opacity:.72;animation-duration:48s}
+body[data-motion="deep-space"] .ambient-ribbon{opacity:.52}
+body[data-motion="deep-space"] .aurora{opacity:.13}
+body[data-motion="deep-space"] .starfield{opacity:.2}
+body[data-motion="pulse"] .particle-field{opacity:.12}
+body[data-motion="pulse"] .ambient-ribbon{opacity:.32;animation-name:ribbonPulse;animation-duration:10s}
+body[data-motion="none"] .particle-field,body[data-motion="none"] .ambient-ribbon,body[data-motion="none"] .cursor-aura{opacity:0!important;animation:none!important}
+@keyframes particleVoyage{
+  0%{transform:translate3d(0,0,0) rotate(0deg)}
+  50%{transform:translate3d(-3.5%,2.5%,0) rotate(1deg)}
+  100%{transform:translate3d(-7%,5%,0) rotate(0deg)}
+}
+@keyframes ribbonFloat{
+  0%{transform:translate3d(-5%,2%,0) rotate(-17deg) scale(.88)}
+  100%{transform:translate3d(7%,-8%,0) rotate(-9deg) scale(1.12)}
+}
+@keyframes ribbonPulse{
+  0%{transform:translate3d(-3%,0,0) rotate(-17deg) scale(.82);opacity:.18}
+  100%{transform:translate3d(4%,-4%,0) rotate(-10deg) scale(1.16);opacity:.48}
+}
+body[data-speed="slow"] .particle-field{animation-duration:82s}
+body[data-speed="normal"] .particle-field{animation-duration:58s}
+body[data-speed="fast"] .particle-field{animation-duration:34s}
+body[data-speed="slow"] .ambient-ribbon{animation-duration:46s}
+body[data-speed="normal"] .ambient-ribbon{animation-duration:32s}
+body[data-speed="fast"] .ambient-ribbon{animation-duration:20s}
+body[data-reduced-motion="true"] .particle-field,
+body[data-reduced-motion="true"] .ambient-ribbon,
+body[data-reduced-motion="true"] .cursor-aura{animation:none!important;transition:none!important;opacity:0!important}
+@media(prefers-reduced-motion:reduce){
+  body:not([data-reduced-motion="false"]) .particle-field,
+  body:not([data-reduced-motion="false"]) .ambient-ribbon,
+  body:not([data-reduced-motion="false"]) .cursor-aura{animation:none!important;transition:none!important;opacity:0!important}
+}
+@media(hover:none),(max-width:700px){
+  .cursor-aura{display:none}
+  .ambient-ribbon{filter:blur(42px);opacity:.65}
+  body[data-motion="deep-space"] .particle-field{opacity:.48}
+}
+body[data-theme="light"] .particle-field{opacity:.35}
+body[data-theme="light"] .ambient-ribbon{mix-blend-mode:multiply;opacity:.16}
+body[data-theme="light"] .cursor-aura{mix-blend-mode:multiply}
