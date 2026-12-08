@@ -207,6 +207,84 @@ function updateSearchSuggestions() {
   panel.hidden = false;
   search.setAttribute("aria-expanded", "true");
 }
+
+let activeDetailLink = null;
+let detailReturnFocus = null;
+function recordLinkOpen(link) {
+  playTone("open");
+  if (publicSupabaseClient && link?.id) {
+    publicSupabaseClient.rpc("record_link_click", {p_link_id: link.id}).then(({error}) => {
+      if (error) console.warn("Link Vault click analytics could not be recorded.", error);
+    });
+  }
+}
+function openLinkDetails(link, trigger) {
+  const panel = $("#link-detail-panel");
+  const backdrop = $("#detail-backdrop");
+  activeDetailLink = link;
+  detailReturnFocus = trigger || document.activeElement;
+  renderLinkIdentity($("#detail-identity"), link.name);
+  $("#detail-title").textContent = link.name || "Untitled link";
+  $("#detail-domain").textContent = safeDomain(link.url);
+  $("#detail-description").textContent = link.description || "No description has been added for this link yet.";
+  $("#detail-full-url").textContent = link.url || "";
+  $("#detail-open").href = link.url;
+  const rating = $("#detail-rating");
+  rating.hidden = !(Number.isInteger(link.rating) && link.rating >= 1 && link.rating <= 5);
+  rating.textContent = rating.hidden ? "" : "★".repeat(link.rating) + "☆".repeat(5-link.rating) + "  ·  OWNER RATING";
+  panel.hidden = false;
+  backdrop.hidden = false;
+  document.body.classList.add("detail-open");
+  $("#detail-close").focus();
+  playTone();
+}
+function closeLinkDetails() {
+  const panel = $("#link-detail-panel");
+  if (panel.hidden) return;
+  panel.hidden = true;
+  $("#detail-backdrop").hidden = true;
+  document.body.classList.remove("detail-open");
+  activeDetailLink = null;
+  if (detailReturnFocus?.isConnected) detailReturnFocus.focus();
+}
+$("#detail-close").addEventListener("click", closeLinkDetails);
+$("#detail-backdrop").addEventListener("click", closeLinkDetails);
+$("#detail-open").addEventListener("click", () => {
+  if (activeDetailLink) recordLinkOpen(activeDetailLink);
+});
+$("#detail-copy").addEventListener("click", async () => {
+  if (!activeDetailLink) return;
+  try {
+    if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(activeDetailLink.url);
+    else {
+      const temporary = document.createElement("textarea");
+      temporary.value = activeDetailLink.url;
+      temporary.setAttribute("readonly", "");
+      temporary.style.position = "fixed";
+      temporary.style.opacity = "0";
+      document.body.append(temporary);
+      temporary.select();
+      const copied = document.execCommand("copy");
+      temporary.remove();
+      if (!copied) throw new Error("Clipboard unavailable");
+    }
+    showToast("Link copied");
+    playTone();
+  } catch { showToast("Couldn't copy this link"); }
+});
+document.addEventListener("keydown", event => {
+  if ($("#link-detail-panel").hidden) return;
+  if (event.key === "Escape") {
+    event.preventDefault();
+    closeLinkDetails();
+  } else if (event.key === "Tab") {
+    const focusable = $("#link-detail-panel button, #link-detail-panel a[href]");
+    const first = focusable[0], last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+  }
+});
+
 function renderLinks() {
   const term = search.value.trim();
   const sort = $("#sort").value;
@@ -225,10 +303,10 @@ function renderLinks() {
 
     const anchor = document.createElement("a");
     anchor.className = "card-main";
-    anchor.href = link.url;
-    anchor.target = "_blank";
-    anchor.rel = "noopener noreferrer";
-    anchor.setAttribute("aria-label", `Open ${link.name}`);
+    anchor.href = "#";
+    anchor.setAttribute("role", "button");
+    anchor.setAttribute("aria-haspopup", "dialog");
+    anchor.setAttribute("aria-label", `View details for ${link.name}`);
 
     const top = document.createElement("div");
     top.className = "card-top";
@@ -302,13 +380,9 @@ function renderLinks() {
       }
     });
 
-    anchor.addEventListener("click", () => {
-      playTone("open");
-      if (publicSupabaseClient && link.id) {
-        publicSupabaseClient.rpc("record_link_click", {p_link_id: link.id}).then(({error}) => {
-          if (error) console.warn("Link Vault click analytics could not be recorded.", error);
-        });
-      }
+    anchor.addEventListener("click", event => {
+      event.preventDefault();
+      openLinkDetails(link, anchor);
     });
     const favorite = document.createElement("button");
     favorite.type = "button";
