@@ -22,14 +22,28 @@
     loginView.hidden = isAdmin;
     dashboardView.hidden = !isAdmin;
   }
-  function syncIconPreview() {
-    $("#icon-preview").textContent = $("#link-icon").value.trim() || "🔗";
+  function identityLetter(name) {
+    const first = Array.from(String(name || "Link").trim())[0] || "L";
+    const normalized = first.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
+    return /^[A-Z]$/.test(normalized) ? normalized : "•";
+  }
+  function identityClass(name) {
+    const letter = identityLetter(name);
+    return /^[A-Z]$/.test(letter) ? "identity-" + letter.toLowerCase() : "identity-other";
+  }
+  function renderIdentityPreview(node, title) {
+    node.replaceChildren();
+    node.classList.remove("identity-other", ...Array.from({length:26}, (_,i) => "identity-" + String.fromCharCode(97+i)));
+    node.classList.add("identity-letter", identityClass(title));
+    node.textContent = identityLetter(title);
+  }
+  function syncIdentityPreview() {
+    renderIdentityPreview($("#icon-preview"), $("#link-title").value);
   }
   function resetForm() {
     form.reset();
     $("#link-id").value = "";
-    $("#link-icon").value = "🔗";
-    syncIconPreview();
+    syncIdentityPreview();
     $("#link-order").value = "0";
     $("#link-rating").value = "";
     $("#link-active").checked = true;
@@ -37,6 +51,9 @@
     $("#save-button").textContent = "Save link ↗";
     $("#cancel-edit").hidden = true;
     message(formMessage, "");
+  }
+  function renderIdentityPreviewForNode(node, value, destination, title) {
+    renderIdentityPreview(node, title);
   }
   function renderLinks() {
     list.replaceChildren();
@@ -51,7 +68,7 @@
       row.className = "link-row";
       const icon = document.createElement("span");
       icon.className = "link-icon";
-      icon.textContent = link.icon || "🔗";
+      renderIdentityPreviewForNode(icon, link.icon, link.url, link.title);
       const meta = document.createElement("div");
       meta.className = "link-meta";
       const title = document.createElement("strong");
@@ -139,8 +156,7 @@
     $("#link-title").value = link.title || "";
     $("#link-url").value = link.url || "";
     $("#link-description").value = link.description || "";
-    $("#link-icon").value = link.icon || "🔗";
-    syncIconPreview();
+    syncIdentityPreview();
     $("#link-order").value = link.sort_order ?? 0;
     $("#link-rating").value = link.rating == null ? "" : String(link.rating);
     $("#link-featured").checked = Boolean(link.featured);
@@ -325,7 +341,7 @@
       title:$("#link-title").value.trim(),
       url:parsedDestination.href,
       description:$("#link-description").value.trim(),
-      icon:$("#link-icon").value.trim() || "🔗",
+      icon:(Array.from($("#link-title").value.trim())[0] || "L").toLocaleUpperCase(),
       rating:$("#link-rating").value ? Number($("#link-rating").value) : null,
       sort_order:Number.parseInt($("#link-order").value,10) || 0,
       featured:$("#link-featured").checked,
@@ -350,7 +366,7 @@
     }
   });
 
-  $("#link-icon").addEventListener("input",syncIconPreview);
+  $("#link-title").addEventListener("input",syncIdentityPreview);
   $("#cancel-edit").addEventListener("click",resetForm);
   $("#refresh-button").addEventListener("click",loadLinks);
   $("#history-refresh").addEventListener("click",loadHistory);

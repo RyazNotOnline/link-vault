@@ -92,6 +92,21 @@ function safeDomain(url) {
   try { return new URL(url).hostname.replace(/^www\./, ""); }
   catch { return "link"; }
 }
+function identityLetter(name) {
+  const first = Array.from(String(name || "Link").trim())[0] || "L";
+  const normalized = first.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
+  return /^[A-Z]$/.test(normalized) ? normalized : "•";
+}
+function identityClass(name) {
+  const letter = identityLetter(name);
+  return /^[A-Z]$/.test(letter) ? "identity-" + letter.toLowerCase() : "identity-other";
+}
+function renderLinkIdentity(node, name) {
+  node.replaceChildren();
+  node.classList.remove("identity-other", ...Array.from({length:26}, (_,i) => "identity-" + String.fromCharCode(97+i)));
+  node.classList.add("identity-letter", identityClass(name));
+  node.textContent = identityLetter(name);
+}
 function showToast(message) {
   toast.textContent = message;
   toast.classList.add("show");
@@ -219,7 +234,7 @@ function renderLinks() {
     top.className = "card-top";
     const icon = document.createElement("span");
     icon.className = "card-icon";
-    icon.textContent = link.icon || (link.name || "L").charAt(0).toUpperCase();
+    renderLinkIdentity(icon, link.name);
     icon.setAttribute("aria-hidden", "true");
     const arrow = document.createElement("span");
     arrow.className = "card-arrow";
