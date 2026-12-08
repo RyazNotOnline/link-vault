@@ -583,6 +583,7 @@ function applySetting(key, value, persist=true) {
   }
   if (persist) { saveSettings(); playTone(); }
   syncChoices();
+  syncAmbientPointer();
 }
 function syncChoices() {
   $$("[data-setting]").forEach(group => {
@@ -673,7 +674,40 @@ $("#reset-settings").addEventListener("click", () => {
   loadSettings();
   showToast("Appearance reset");
 });
+function ambientPointerAllowed() {
+  return window.matchMedia("(pointer:fine)").matches &&
+    document.body.dataset.reducedMotion !== "true" &&
+    document.body.dataset.motion !== "none" &&
+    document.visibilityState === "visible";
+}
+function syncAmbientPointer() {
+  if (!ambientPointerAllowed()) document.body.classList.remove("ambient-pointer-active");
+}
+function initAmbientPointer() {
+  if (!window.matchMedia("(pointer:fine)").matches) return;
+  let frame = 0;
+  let latestX = 0;
+  let latestY = 0;
+  document.addEventListener("pointermove", event => {
+    if (!ambientPointerAllowed()) {
+      document.body.classList.remove("ambient-pointer-active");
+      return;
+    }
+    latestX = event.clientX;
+    latestY = event.clientY;
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      document.documentElement.style.setProperty("--pointer-x", latestX + "px");
+      document.documentElement.style.setProperty("--pointer-y", latestY + "px");
+      document.body.classList.add("ambient-pointer-active");
+      frame = 0;
+    });
+  }, {passive:true});
+  document.addEventListener("pointerleave", () => document.body.classList.remove("ambient-pointer-active"));
+  document.addEventListener("visibilitychange", syncAmbientPointer);
+}
 $("#footer-date").textContent = "EST. 2026";
+initAmbientPointer();
 loadSettings();
 renderLinks();
 loadLinksFromSupabase();
