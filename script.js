@@ -92,6 +92,52 @@ function safeDomain(url) {
   try { return new URL(url).hostname.replace(/^www\./, ""); }
   catch { return "link"; }
 }
+function iconFallback(value, name) {
+  const parsed = String(value || "");
+  const legacy = parsed.startsWith("emoji:") ? parsed.slice(6) : parsed;
+  return legacy && legacy !== "auto" && !legacy.startsWith("image:")
+    ? legacy.slice(0, 8)
+    : (String(name || "L").trim().charAt(0).toUpperCase() || "L");
+}
+function renderLinkIdentity(node, value, destination, name) {
+  node.replaceChildren();
+  const raw = String(value || "auto").trim();
+  const isCustomImage = raw.startsWith("image:");
+  const isAuto = !raw || raw === "auto";
+  if (!isCustomImage && !isAuto) {
+    node.textContent = raw.startsWith("emoji:") ? raw.slice(6) : raw;
+    return;
+  }
+  let imageUrl = "";
+  try {
+    if (isCustomImage) {
+      const custom = new URL(raw.slice(6));
+      if (custom.protocol !== "https:" || custom.username || custom.password) throw new Error("Invalid icon URL");
+      imageUrl = custom.href;
+    } else {
+      const target = new URL(destination);
+      if (!["https:", "http:"].includes(target.protocol)) throw new Error("Invalid destination");
+      imageUrl = new URL("/favicon.ico", target.origin).href;
+    }
+  } catch {
+    node.textContent = iconFallback(raw, name);
+    return;
+  }
+  const fallback = iconFallback(raw, name);
+  const img = document.createElement("img");
+  img.className = "identity-image";
+  img.alt = "";
+  img.loading = "lazy";
+  img.decoding = "async";
+  img.referrerPolicy = "no-referrer";
+  img.src = imageUrl;
+  img.addEventListener("error", () => {
+    node.replaceChildren();
+    node.textContent = fallback;
+    node.classList.add("identity-fallback");
+  }, {once:true});
+  node.append(img);
+}
 function showToast(message) {
   toast.textContent = message;
   toast.classList.add("show");
@@ -219,7 +265,7 @@ function renderLinks() {
     top.className = "card-top";
     const icon = document.createElement("span");
     icon.className = "card-icon";
-    icon.textContent = link.icon || (link.name || "L").charAt(0).toUpperCase();
+    renderLinkIdentity(icon, link.icon, link.url, link.name);
     icon.setAttribute("aria-hidden", "true");
     const arrow = document.createElement("span");
     arrow.className = "card-arrow";
