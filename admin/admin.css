@@ -29,3 +29,96 @@ button,input,textarea{font:inherit}button{cursor:pointer}.shell{width:min(1120px
 .quiet-button:disabled{opacity:.55;cursor:wait}
 
 #link-rating{width:100%;border:1px solid var(--line);background:rgba(0,0,0,.2);color:var(--text);border-radius:9px;padding:11px 12px;outline:none}#link-rating:focus{border-color:rgba(185,154,255,.65)}
+
+
+/* V3.2 Phase 1 — align admin workspace with the public design system */
+:root{
+  --surface:rgba(19,20,31,.82);
+  --surface-raised:rgba(27,28,42,.92);
+  --line-strong:rgba(220,210,245,.16);
+  --accent-rgb:185,154,255;
+}
+body{
+  background:
+    radial-gradient(ellipse at 8% -8%,rgba(185,154,255,.17),transparent 38%),
+    radial-gradient(ellipse at 96% 16%,rgba(90,174,194,.11),transparent 32%),
+    radial-gradient(ellipse at 52% 110%,rgba(110,78,166,.07),transparent 42%),
+    var(--bg);
+  letter-spacing:-.008em;
+}
+.shell{width:min(1220px,calc(100% - 56px));padding-top:34px}
+.topbar{padding-bottom:27px;border-color:rgba(220,210,245,.12)}
+.brand-mark{
+  width:39px;height:39px;border-radius:13px 13px 13px 6px;
+  background:linear-gradient(145deg,rgba(185,154,255,.16),rgba(185,154,255,.025));
+  box-shadow:0 7px 26px rgba(185,154,255,.12),inset 0 1px rgba(255,255,255,.08);
+}
+.brand{gap:13px;font-size:16px}
+.private-tag{background:rgba(255,255,255,.025);padding:8px 12px}
+h1{font-size:clamp(35px,5vw,50px);letter-spacing:-.065em}
+h2{font-size:21px;letter-spacing:-.045em}
+.panel{
+  border-radius:20px;
+  background:linear-gradient(145deg,rgba(29,29,44,.88),rgba(16,18,28,.88));
+  border-color:rgba(220,210,245,.12);
+  box-shadow:0 20px 65px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.035);
+}
+.auth-panel{padding:26px;border-radius:19px}
+input:not([type=checkbox]),textarea,#link-rating{
+  border-radius:11px;border-color:rgba(220,210,245,.14);
+  background:rgba(4,5,10,.28);padding:12px 13px;
+}
+input:focus,textarea:focus,#link-rating:focus{
+  border-color:rgba(185,154,255,.72);
+  box-shadow:0 0 0 3px rgba(185,154,255,.09);
+}
+.primary{
+  border-radius:11px;padding:13px 16px;
+  background:linear-gradient(115deg,#b69af4,#8edce3);
+  box-shadow:0 8px 24px rgba(142,220,227,.09);
+  transition:filter .2s,transform .2s,box-shadow .2s;
+}
+.primary:hover{filter:brightness(1.08);transform:translateY(-1px);box-shadow:0 11px 28px rgba(142,220,227,.13)}
+.quiet-button,.row-actions button{
+  border-radius:10px;background:rgba(255,255,255,.035);
+  border-color:rgba(220,210,245,.13);transition:background .2s,border-color .2s,color .2s;
+}
+.quiet-button:hover,.row-actions button:hover{
+  border-color:rgba(185,154,255,.5);background:rgba(185,154,255,.08);color:#fff;
+}
+.dashboard-heading{margin:53px 0 29px}
+.stats-row{gap:15px;margin-bottom:18px}
+.stat{
+  padding:19px 20px;border-radius:17px;
+  background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.018));
+}
+.stat span{font-size:10px;letter-spacing:.14em;color:var(--muted)}
+.stat strong{font-size:31px;letter-spacing:-.06em}
+.workspace{gap:18px}
+.editor,.list-panel{padding:23px;border-radius:19px}
+.panel-heading{margin-bottom:20px}
+.link-row{
+  padding:13px;border-radius:13px;
+  border-color:rgba(220,210,245,.11);
+  background:rgba(4,5,10,.2);
+  transition:border-color .2s,background .2s,transform .2s;
+}
+.link-row:hover{border-color:rgba(185,154,255,.28);background:rgba(185,154,255,.035);transform:translateY(-1px)}
+.link-icon{width:39px;height:39px;border-radius:12px;background:rgba(185,154,255,.12)}
+.status{font-size:9px;letter-spacing:.1em}
+.history-row,.analytics-row{border-color:rgba(220,210,245,.1)}
+footer{border-color:rgba(220,210,245,.12);margin-top:62px}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
+  outline:2px solid var(--accent);outline-offset:3px;
+}
+@media(max-width:760px){
+  .shell{width:calc(100% - 40px);padding-top:24px}
+  .workspace{gap:14px}
+  .dashboard-heading{margin-top:40px}
+}
+@media(max-width:430px){
+  .shell{width:calc(100% - 26px);padding-top:18px}
+  .editor,.list-panel{padding:17px}
+  .stat{padding:14px}
+  .stat strong{font-size:25px}
+}
