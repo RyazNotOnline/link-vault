@@ -37,12 +37,6 @@
     node.classList.add("identity-letter", identityClass(title));
     node.textContent = identityLetter(title);
   }
-  function renderIdentityPreview(node, title) {
-    const value = String(title || "Link").trim();
-    node.replaceChildren();
-    node.classList.add("identity-letter", "identity-v" + identityVariant(value));
-    node.textContent = (Array.from(value)[0] || "L").toLocaleUpperCase();
-  }
   function syncIdentityPreview() {
     renderIdentityPreview($("#icon-preview"), $("#link-title").value);
   }
