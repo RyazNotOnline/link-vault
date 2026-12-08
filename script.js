@@ -405,18 +405,20 @@ async function loadPublicArchive() {
       const url = document.createElement("p");
       url.className = "archive-url";
       url.textContent = entry.url || "URL unavailable";
+      let ratingNode = null;
       if (Number.isInteger(entry.rating) && entry.rating >= 1 && entry.rating <= 5) {
-        const rating = document.createElement("div");
-        rating.className = "quality-rating archive-rating";
-        rating.textContent = "★".repeat(entry.rating) + "☆".repeat(5 - entry.rating);
-        rating.setAttribute("aria-label", "Owner rating: " + entry.rating + " out of 5");
-        card.append(rating);
+        ratingNode = document.createElement("div");
+        ratingNode.className = "quality-rating archive-rating";
+        ratingNode.textContent = "★".repeat(entry.rating) + "☆".repeat(5 - entry.rating);
+        ratingNode.setAttribute("aria-label", "Owner rating: " + entry.rating + " out of 5");
       }
       const date = document.createElement("time");
       date.className = "archive-date";
       const removed = new Date(entry.removed_at);
       date.textContent = Number.isNaN(removed.getTime()) ? "Removal date unavailable" : "Removed " + removed.toLocaleDateString(undefined,{dateStyle:"medium"});
-      card.append(top,title,description,domain,url,date);
+      card.append(top,title,description,domain,url);
+      if (ratingNode) card.append(ratingNode);
+      card.append(date);
       list.append(card);
     });
   } catch (error) {
