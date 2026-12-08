@@ -208,3 +208,31 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .icon-preview img{display:block;width:100%;height:100%;max-width:34px;max-height:34px;object-fit:contain;border-radius:8px;background:rgba(255,255,255,.94);padding:3px}
 .link-icon{overflow:hidden}
 .link-icon img{display:block;width:100%;height:100%;object-fit:contain;padding:4px;border-radius:inherit;background:rgba(255,255,255,.94)}
+
+
+/* V3.2 Phase 2 — animated initial-letter identities in the admin */
+.identity-editor{display:grid;gap:8px;align-content:start}
+.identity-letter{
+ position:relative;isolation:isolate;overflow:hidden;display:grid;place-items:center;
+ color:#fff!important;font-weight:800!important;letter-spacing:-.06em;
+ border:1px solid rgba(255,255,255,.2)!important;background:var(--identity-bg)!important;
+ box-shadow:inset 0 1px rgba(255,255,255,.18),0 7px 22px var(--identity-glow);
+ animation:identity-breathe var(--identity-speed,5s) ease-in-out infinite;
+}
+.identity-letter::before,.identity-letter::after{content:"";position:absolute;inset:-45%;z-index:-1;pointer-events:none}
+.identity-letter::before{background:linear-gradient(115deg,transparent 34%,rgba(255,255,255,.27) 48%,transparent 62%);transform:translateX(-85%) rotate(18deg);animation:identity-sweep var(--identity-speed,5s) ease-in-out infinite}
+.identity-letter::after{inset:12%;border:1px solid rgba(255,255,255,.22);border-radius:inherit;opacity:.55;animation:identity-ring var(--identity-speed,5s) ease-in-out infinite}
+.identity-v0{--identity-bg:linear-gradient(145deg,#7656d8,#30215f 75%);--identity-glow:rgba(137,102,255,.28);--identity-speed:5.2s}
+.identity-v1{--identity-bg:linear-gradient(145deg,#167f92,#123c58 78%);--identity-glow:rgba(57,192,216,.25);--identity-speed:6.1s}
+.identity-v2{--identity-bg:linear-gradient(145deg,#a64f82,#52284e 78%);--identity-glow:rgba(233,104,169,.24);--identity-speed:4.8s}
+.identity-v3{--identity-bg:linear-gradient(145deg,#9b692e,#51371e 78%);--identity-glow:rgba(232,174,89,.24);--identity-speed:5.7s}
+.identity-v4{--identity-bg:linear-gradient(145deg,#287b60,#174334 78%);--identity-glow:rgba(91,206,157,.23);--identity-speed:6.5s}
+.identity-v5{--identity-bg:linear-gradient(145deg,#5366b7,#29335f 78%);--identity-glow:rgba(116,143,255,.25);--identity-speed:5.5s}
+.identity-v1::after{transform:rotate(45deg);border-radius:35%}.identity-v2::before{animation-name:identity-glint}.identity-v3::after{inset:18%;border-radius:50%;border-style:dashed;animation-name:identity-orbit}.identity-v4::before{animation-name:identity-wave}.identity-v5::after{inset:8%;border-radius:50%;border-color:rgba(255,255,255,.28)}
+@keyframes identity-breathe{0%,100%{filter:saturate(.92) brightness(.96)}50%{filter:saturate(1.2) brightness(1.13)}}
+@keyframes identity-sweep{0%,20%{transform:translateX(-90%) rotate(18deg)}75%,100%{transform:translateX(90%) rotate(18deg)}}
+@keyframes identity-glint{0%,100%{transform:translate(-12%,8%) rotate(18deg);opacity:.18}50%{transform:translate(15%,-8%) rotate(18deg);opacity:.8}}
+@keyframes identity-wave{0%,100%{transform:translateY(15%) rotate(18deg)}50%{transform:translateY(-15%) rotate(18deg)}}
+@keyframes identity-ring{0%,100%{transform:scale(.84);opacity:.25}50%{transform:scale(1.08);opacity:.75}}
+@keyframes identity-orbit{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.identity-letter,.identity-letter::before,.identity-letter::after{animation:none!important}}
