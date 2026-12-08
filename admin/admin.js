@@ -22,14 +22,20 @@
     loginView.hidden = isAdmin;
     dashboardView.hidden = !isAdmin;
   }
-  function identityVariant(name) {
-    const value = String(name || "Link").trim().toLowerCase();
-    let hash = 2166136261;
-    for (let i = 0; i < value.length; i++) {
-      hash ^= value.charCodeAt(i);
-      hash = Math.imul(hash, 16777619);
-    }
-    return (hash >>> 0) % 6;
+  function identityLetter(name) {
+    const first = Array.from(String(name || "Link").trim())[0] || "L";
+    const normalized = first.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
+    return /^[A-Z]$/.test(normalized) ? normalized : "•";
+  }
+  function identityClass(name) {
+    const letter = identityLetter(name);
+    return /^[A-Z]$/.test(letter) ? "identity-" + letter.toLowerCase() : "identity-other";
+  }
+  function renderIdentityPreview(node, title) {
+    node.replaceChildren();
+    node.classList.remove("identity-other", ...Array.from({length:26}, (_,i) => "identity-" + String.fromCharCode(97+i)));
+    node.classList.add("identity-letter", identityClass(title));
+    node.textContent = identityLetter(title);
   }
   function renderIdentityPreview(node, title) {
     const value = String(title || "Link").trim();
