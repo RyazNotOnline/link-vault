@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
+const RECOVERY_PEPPER = Deno.env.get("ACCOUNT_RECOVERY_PEPPER")!;
 
 const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
   auth: { autoRefreshToken: false, persistSession: false },
@@ -63,7 +64,7 @@ function makeRecoveryCode(): string {
 
 async function hashRecoveryCode(username: string, code: string): Promise<string> {
   // The server-only service-role secret acts as a pepper; only the digest is stored.
-  const input = new TextEncoder().encode(`${username}:${code.replaceAll("-", "").toUpperCase()}:${SERVICE_ROLE_KEY}`);
+  const input = new TextEncoder().encode(`${username}:${code.replaceAll("-", "").toUpperCase()}:${RECOVERY_PEPPER}`);
   const digest = await crypto.subtle.digest("SHA-256", input);
   return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
 }
@@ -98,6 +99,10 @@ Deno.serve(async request => {
       if (!validPassword(body?.password)) {
         return response({ error: "Password must be between 10 and 128 characters." }, 400, origin);
       }
+      const contactEmail = typeof body?.email === "string" && body.email.trim() ? body.email.trim().toLowerCase() : null;
+      if (contactEmail && (contactEmail.length > 254 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(contactEmail))) {
+        return response({ error: "Enter a valid email address, or leave it blank." }, 400, origin);
+      }
       const recoveryCode = makeRecoveryCode();
       const recoveryHash = await hashRecoveryCode(username, recoveryCode);
       const { data: created, error: createError } = await admin.auth.admin.createUser({
@@ -114,6 +119,7 @@ Deno.serve(async request => {
         id: created.user.id,
         username: body.username.trim(),
         username_normalized: username,
+        contact_email: contactEmail,
         recovery_code_hash: recoveryHash,
       });
       if (profileError) {
@@ -183,12 +189,12 @@ Deno.serve(async request => {
 
       const nextCode = makeRecoveryCode();
       const nextHash = await hashRecoveryCode(username, nextCode);
-      const { error: rotateError } = await admin.from("profiles").update({
+      const { data: rotated, error: rotateError } = await admin.from("profiles").update({
         recovery_code_hash: nextHash,
         recovery_code_rotated_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
-      }).eq("id", profile.id).eq("recovery_code_hash", profile.recovery_code_hash);
-      if (rotateError) {
+      }).eq("id", profile.id).eq("recovery_code_hash", profile.recovery_code_hash).select("id").maybeSingle();
+      if (rotateError || !rotated) {
         return response({
           error: "Your password was changed, but recovery-code rotation needs support. Contact the site owner before signing out.",
         }, 500, origin);
