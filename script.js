@@ -107,12 +107,6 @@ function renderLinkIdentity(node, name) {
   node.classList.add("identity-letter", identityClass(name));
   node.textContent = identityLetter(name);
 }
-function renderLinkIdentity(node, name) {
-  const title = String(name || "Link").trim();
-  node.replaceChildren();
-  node.classList.add("identity-letter", "identity-v" + identityVariant(title));
-  node.textContent = (Array.from(title)[0] || "L").toLocaleUpperCase();
-}
 function showToast(message) {
   toast.textContent = message;
   toast.classList.add("show");
