@@ -405,6 +405,13 @@ async function loadPublicArchive() {
       const url = document.createElement("p");
       url.className = "archive-url";
       url.textContent = entry.url || "URL unavailable";
+      if (Number.isInteger(entry.rating) && entry.rating >= 1 && entry.rating <= 5) {
+        const rating = document.createElement("div");
+        rating.className = "quality-rating archive-rating";
+        rating.textContent = "★".repeat(entry.rating) + "☆".repeat(5 - entry.rating);
+        rating.setAttribute("aria-label", "Owner rating: " + entry.rating + " out of 5");
+        card.append(rating);
+      }
       const date = document.createElement("time");
       date.className = "archive-date";
       const removed = new Date(entry.removed_at);
