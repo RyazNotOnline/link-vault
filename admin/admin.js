@@ -22,13 +22,82 @@
     loginView.hidden = isAdmin;
     dashboardView.hidden = !isAdmin;
   }
+  function identityFallback(value, title) {
+    const raw = String(value || "");
+    const emoji = raw.startsWith("emoji:") ? raw.slice(6) : raw;
+    return emoji && emoji !== "auto" && !emoji.startsWith("image:")
+      ? emoji.slice(0, 8)
+      : (String(title || "L").trim().charAt(0).toUpperCase() || "L");
+  }
+  function renderIdentityPreview(value, destination, title) {
+    const preview = $("#icon-preview");
+    const label = $("#icon-preview-label");
+    preview.replaceChildren();
+    const raw = String(value || "auto").trim();
+    const imageMode = raw.startsWith("image:");
+    const autoMode = !raw || raw === "auto";
+    if (!imageMode && !autoMode) {
+      preview.textContent = raw.startsWith("emoji:") ? raw.slice(6) : raw;
+      label.textContent = "Emoji identity";
+      return;
+    }
+    let src = "";
+    try {
+      if (imageMode) {
+        const url = new URL(raw.slice(6));
+        if (url.protocol !== "https:" || url.username || url.password) throw new Error("Use a secure HTTPS image URL.");
+        src = url.href;
+        label.textContent = "Custom image preview";
+      } else {
+        const target = new URL(destination);
+        if (!["https:", "http:"].includes(target.protocol)) throw new Error("Invalid destination");
+        src = new URL("/favicon.ico", target.origin).href;
+        label.textContent = "Website icon preview";
+      }
+    } catch {
+      preview.textContent = identityFallback(raw, title);
+      label.textContent = "Fallback identity";
+      return;
+    }
+    const img = document.createElement("img");
+    img.alt = "";
+    img.referrerPolicy = "no-referrer";
+    img.src = src;
+    img.addEventListener("error", () => {
+      preview.replaceChildren();
+      preview.textContent = identityFallback(raw, title);
+      label.textContent = "Icon unavailable — fallback shown";
+    }, {once:true});
+    preview.append(img);
+  }
   function syncIconPreview() {
-    $("#icon-preview").textContent = $("#link-icon").value.trim() || "🔗";
+    const mode = $("#link-icon-mode").value;
+    const value = $("#link-icon").value.trim();
+    const title = $("#link-title").value.trim();
+    const destination = $("#link-url").value.trim();
+    const stored = mode === "auto" ? "auto" : mode === "emoji" ? (value || "🔗") : "image:" + value;
+    renderIdentityPreview(stored, destination, title);
+    $("#link-icon").hidden = mode === "auto";
+    $("#link-icon").placeholder = mode === "image" ? "https://example.com/icon.png" : "e.g. 🎮";
+    $("#link-icon").maxLength = mode === "image" ? 500 : 8;
+  }
+  function readIconValue() {
+    const mode = $("#link-icon-mode").value;
+    const value = $("#link-icon").value.trim();
+    if (mode === "auto") return "auto";
+    if (mode === "emoji") return "emoji:" + (value || "🔗");
+    let image;
+    try { image = new URL(value); } catch { throw new Error("Enter a valid image URL."); }
+    if (image.protocol !== "https:" || image.username || image.password) {
+      throw new Error("Custom icons must use a secure HTTPS URL.");
+    }
+    return "image:" + image.href;
   }
   function resetForm() {
     form.reset();
     $("#link-id").value = "";
-    $("#link-icon").value = "🔗";
+    $("#link-icon-mode").value = "auto";
+    $("#link-icon").value = "";
     syncIconPreview();
     $("#link-order").value = "0";
     $("#link-rating").value = "";
@@ -37,6 +106,40 @@
     $("#save-button").textContent = "Save link ↗";
     $("#cancel-edit").hidden = true;
     message(formMessage, "");
+  }
+  function renderIdentityPreviewForNode(node, value, destination, title) {
+    node.replaceChildren();
+    const raw = String(value || "auto").trim();
+    const imageMode = raw.startsWith("image:");
+    const autoMode = !raw || raw === "auto";
+    if (!imageMode && !autoMode) {
+      node.textContent = raw.startsWith("emoji:") ? raw.slice(6) : raw;
+      return;
+    }
+    let src = "";
+    try {
+      if (imageMode) {
+        const url = new URL(raw.slice(6));
+        if (url.protocol !== "https:" || url.username || url.password) throw new Error("Invalid image URL");
+        src = url.href;
+      } else {
+        const target = new URL(destination);
+        src = new URL("/favicon.ico", target.origin).href;
+      }
+    } catch {
+      node.textContent = identityFallback(raw, title);
+      return;
+    }
+    const img = document.createElement("img");
+    img.alt = "";
+    img.loading = "lazy";
+    img.referrerPolicy = "no-referrer";
+    img.src = src;
+    img.addEventListener("error", () => {
+      node.replaceChildren();
+      node.textContent = identityFallback(raw, title);
+    }, {once:true});
+    node.append(img);
   }
   function renderLinks() {
     list.replaceChildren();
@@ -51,7 +154,7 @@
       row.className = "link-row";
       const icon = document.createElement("span");
       icon.className = "link-icon";
-      icon.textContent = link.icon || "🔗";
+      renderIdentityPreviewForNode(icon, link.icon, link.url, link.title);
       const meta = document.createElement("div");
       meta.className = "link-meta";
       const title = document.createElement("strong");
@@ -139,7 +242,17 @@
     $("#link-title").value = link.title || "";
     $("#link-url").value = link.url || "";
     $("#link-description").value = link.description || "";
-    $("#link-icon").value = link.icon || "🔗";
+    const savedIcon = String(link.icon || "auto");
+    if (savedIcon.startsWith("image:")) {
+      $("#link-icon-mode").value = "image";
+      $("#link-icon").value = savedIcon.slice(6);
+    } else if (savedIcon === "auto") {
+      $("#link-icon-mode").value = "auto";
+      $("#link-icon").value = "";
+    } else {
+      $("#link-icon-mode").value = "emoji";
+      $("#link-icon").value = savedIcon.startsWith("emoji:") ? savedIcon.slice(6) : savedIcon;
+    }
     syncIconPreview();
     $("#link-order").value = link.sort_order ?? 0;
     $("#link-rating").value = link.rating == null ? "" : String(link.rating);
@@ -321,11 +434,14 @@
       message(formMessage, "Links must use http:// or https://.", "error");
       return;
     }
+    let iconValue;
+    try { iconValue = readIconValue(); }
+    catch (error) { message(formMessage, error.message, "error"); return; }
     const payload = {
       title:$("#link-title").value.trim(),
       url:parsedDestination.href,
       description:$("#link-description").value.trim(),
-      icon:$("#link-icon").value.trim() || "🔗",
+      icon:iconValue,
       rating:$("#link-rating").value ? Number($("#link-rating").value) : null,
       sort_order:Number.parseInt($("#link-order").value,10) || 0,
       featured:$("#link-featured").checked,
@@ -351,6 +467,9 @@
   });
 
   $("#link-icon").addEventListener("input",syncIconPreview);
+  $("#link-icon-mode").addEventListener("change",syncIconPreview);
+  $("#link-url").addEventListener("input",syncIconPreview);
+  $("#link-title").addEventListener("input",syncIconPreview);
   $("#cancel-edit").addEventListener("click",resetForm);
   $("#refresh-button").addEventListener("click",loadLinks);
   $("#history-refresh").addEventListener("click",loadHistory);
