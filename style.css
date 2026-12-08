@@ -225,3 +225,5 @@ body[data-reduced-motion="true"] *,body[data-reduced-motion="true"] *::before,bo
 .archive-empty{grid-column:1/-1;padding:30px 0;color:var(--muted);font-size:13px}
 @media(max-width:800px){.archive-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:540px){.archive-list{grid-template-columns:1fr}.archive-heading{align-items:flex-start;flex-direction:column}.collection-tabs{width:100%}.collection-tab{flex:1}}
+
+.archive-rating{margin:0 0 10px}
