@@ -918,3 +918,40 @@ html[data-reduced-motion="true"] .identity-letter::after{animation:none!importan
 @media(prefers-reduced-motion:reduce){
  .identity-letter,.identity-letter::before,.identity-letter::after{animation:none!important}
 }
+
+
+/* V3.2 Phase 3 — interactive link details */
+body.detail-open{overflow:hidden}
+.detail-backdrop{position:fixed;inset:0;z-index:80;background:rgba(5,6,12,.72);backdrop-filter:blur(12px);animation:detailFade .22s ease both}
+.link-detail-panel{position:fixed;z-index:81;left:50%;top:50%;width:min(560px,calc(100vw - 36px));max-height:min(82vh,720px);overflow:auto;transform:translate(-50%,-48%);padding:34px;border:1px solid rgba(var(--accent-rgb),.28);border-radius:25px;background:linear-gradient(145deg,rgba(26,25,39,.98),rgba(13,14,23,.98));box-shadow:0 35px 110px rgba(0,0,0,.58),0 0 55px rgba(var(--accent-rgb),.12);color:var(--text);animation:detailEnter .28s cubic-bezier(.2,.8,.2,1) both}
+.detail-close{position:absolute;right:19px;top:17px;width:36px;height:36px;border:1px solid var(--line);border-radius:11px;background:rgba(255,255,255,.04);color:var(--muted);font-size:24px;line-height:1;cursor:pointer}
+.detail-close:hover{color:var(--text);border-color:rgba(var(--accent-rgb),.5)}
+.detail-kicker,.detail-section-label{font:10px "DM Mono",monospace;letter-spacing:1.8px;color:var(--muted);display:flex;align-items:center;gap:9px}
+.detail-identity-row{display:flex;align-items:center;gap:18px;margin:30px 0 24px}
+.detail-identity{width:68px;height:68px;flex:0 0 68px;border-radius:20px;font-size:27px}
+.detail-heading{min-width:0}
+.detail-heading h2{margin:0 0 7px;font-size:clamp(22px,5vw,30px);line-height:1.1;letter-spacing:-1px;overflow-wrap:anywhere}
+.detail-domain{font:11px "DM Mono",monospace;color:var(--accent);overflow-wrap:anywhere}
+.detail-rating{margin:-5px 0 20px;color:#e7c47b;font-size:11px;letter-spacing:1.2px}
+.detail-divider{height:1px;background:var(--line);margin:22px 0}
+.detail-description{margin:12px 0 28px;color:var(--muted);font-size:14px;line-height:1.8;overflow-wrap:anywhere}
+.detail-actions{display:flex;gap:10px}
+.detail-open,.detail-copy{min-height:47px;display:flex;align-items:center;justify-content:center;gap:12px;padding:0 18px;border-radius:12px;font:600 12px "DM Sans",sans-serif;text-decoration:none;cursor:pointer}
+.detail-open{flex:1;background:linear-gradient(110deg,var(--accent),color-mix(in srgb,var(--accent) 65%,#7c83ff));color:#100e1b;box-shadow:0 8px 25px rgba(var(--accent-rgb),.18)}
+.detail-open:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.detail-copy{border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text)}
+.detail-copy:hover{border-color:rgba(var(--accent-rgb),.5);background:rgba(var(--accent-rgb),.1)}
+.detail-full-url{margin-top:17px;color:var(--faint);font:10px/1.6 "DM Mono",monospace;overflow-wrap:anywhere}
+@keyframes detailFade{from{opacity:0}to{opacity:1}}
+@keyframes detailEnter{from{opacity:0;transform:translate(-50%,-45%) scale(.975)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+body[data-theme="light"] .link-detail-panel{background:linear-gradient(145deg,rgba(255,255,255,.99),rgba(246,245,252,.99));box-shadow:0 30px 90px rgba(35,28,60,.22)}
+body[data-theme="light"] .detail-copy{background:rgba(35,28,60,.04);color:var(--text)}
+@media(max-width:600px){
+ .link-detail-panel{left:0;top:auto;bottom:0;width:100%;max-height:88dvh;transform:none;padding:30px 23px calc(24px + env(safe-area-inset-bottom));border-radius:25px 25px 0 0;border-bottom:0;animation:detailSheet .28s cubic-bezier(.2,.8,.2,1) both}
+ .detail-identity-row{margin:27px 0 20px}
+ .detail-identity{width:58px;height:58px;flex-basis:58px;border-radius:17px;font-size:23px}
+ .detail-actions{flex-direction:column}
+ .detail-open,.detail-copy{width:100%;min-height:49px}
+ @keyframes detailSheet{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+}
+@media(prefers-reduced-motion:reduce){.detail-backdrop,.link-detail-panel{animation:none!important}.detail-open{transition:none!important}}

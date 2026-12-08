@@ -180,6 +180,24 @@
     <div class="settings-bottom"><button id="reset-settings">Reset appearance</button><span>YOUR SETTINGS STAY ON THIS DEVICE</span></div>
   </aside>
 
+  <div class="detail-backdrop" id="detail-backdrop" hidden></div>
+  <section class="link-detail-panel" id="link-detail-panel" role="dialog" aria-modal="true" aria-labelledby="detail-title" aria-describedby="detail-description" hidden>
+    <button class="detail-close" id="detail-close" type="button" aria-label="Close link details">×</button>
+    <div class="detail-kicker"><span class="eyebrow-dot"></span> LINK DETAILS</div>
+    <div class="detail-identity-row">
+      <span class="detail-identity card-icon" id="detail-identity" aria-hidden="true">L</span>
+      <div class="detail-heading"><h2 id="detail-title">Link title</h2><div class="detail-domain" id="detail-domain"></div></div>
+    </div>
+    <div class="detail-rating" id="detail-rating" hidden></div>
+    <div class="detail-divider"></div>
+    <div class="detail-section-label">ABOUT THIS LINK</div>
+    <p class="detail-description" id="detail-description"></p>
+    <div class="detail-actions">
+      <a class="detail-open" id="detail-open" href="#" target="_blank" rel="noopener noreferrer">Open link <span aria-hidden="true">↗</span></a>
+      <button class="detail-copy" id="detail-copy" type="button">Copy URL</button>
+    </div>
+    <div class="detail-full-url" id="detail-full-url"></div>
+  </section>
   <div class="toast" id="toast" role="status"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
