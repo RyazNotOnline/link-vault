@@ -49,7 +49,16 @@
             <label for="link-url">Destination URL</label><input id="link-url" type="url" required placeholder="https://example.com">
             <label for="link-description">Description</label><textarea id="link-description" rows="3" maxlength="180" placeholder="A short explanation"></textarea>
             <div class="two-col">
-              <div><label for="link-icon">Card icon (emoji or short text)</label><input id="link-icon" maxlength="8" value="🔗" placeholder="e.g. 🎮"><div class="icon-preview"><span id="icon-preview" aria-hidden="true">🔗</span><small>Card preview</small></div></div>
+              <div class="identity-editor">
+                <label for="link-icon-mode">Card identity</label>
+                <select id="link-icon-mode">
+                  <option value="auto">Website favicon (automatic)</option>
+                  <option value="emoji">Emoji</option>
+                  <option value="image">Custom image URL</option>
+                </select>
+                <input id="link-icon" maxlength="500" value="" placeholder="Emoji or https:// image URL" aria-label="Card identity value">
+                <div class="icon-preview"><span id="icon-preview" aria-hidden="true">🔗</span><small id="icon-preview-label">Website icon preview</small></div>
+              </div>
               <div><label for="link-order">Sort order</label><input id="link-order" type="number" value="0"></div>
             </div>
             <label for="link-rating">Quality rating</label>
