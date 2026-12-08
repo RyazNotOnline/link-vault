@@ -415,3 +415,52 @@ body[data-theme="light"] .copy-button,body[data-theme="light"] .favorite-button{
 @media(prefers-reduced-motion:reduce){
   .link-card:hover{transform:none}
 }
+
+/* V3.2 Phase 1 — responsive collection polish */
+.link-grid{
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));
+  align-items:stretch;
+  column-gap:20px;
+  row-gap:20px;
+}
+.results-line{
+  font-size:10px;
+  letter-spacing:.12em;
+  padding-bottom:15px;
+}
+.card-main{padding:24px}
+.card-info{padding-top:30px}
+.card-title{font-size:16px;line-height:1.35}
+.card-description{font-size:13px;line-height:1.65;max-width:92%}
+.card-domain{
+  font-size:10px;
+  letter-spacing:.045em;
+  line-height:1.5;
+  overflow-wrap:anywhere;
+  padding-right:82px;
+}
+.quality-rating{font-size:12px}
+.copy-button{font-size:11px;padding:8px 11px}
+.favorite-button{width:34px;height:34px}
+.collection-heading{gap:32px}
+.collection-tools{flex-shrink:0}
+.section-subtitle{max-width:48ch}
+@media(max-width:760px){
+  .link-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+  .card-main{padding:21px}
+}
+@media(max-width:600px){
+  .link-grid{grid-template-columns:1fr;gap:12px}
+  .results-line{font-size:9px;letter-spacing:.1em}
+  .card-main{padding:19px}
+  .card-info{padding-top:22px}
+  .card-title{font-size:15px}
+  .card-description{font-size:12px}
+  .card-domain{font-size:9px}
+  .collection-heading{gap:18px}
+}
+@media(max-width:480px){
+  .collection-heading{align-items:flex-start;flex-direction:column}
+  .collection-tools{width:100%;justify-content:flex-start}
+  .collection-tools select{flex:1;min-width:0}
+}
