@@ -200,3 +200,28 @@ body[data-speed="fast"] .aurora-two{animation-duration:19s}
 body[data-speed="fast"] .aurora-three{animation-duration:22s}
 body[data-reduced-motion="true"] *,body[data-reduced-motion="true"] *::before,body[data-reduced-motion="true"] *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
 @media(prefers-reduced-motion:reduce){body:not([data-reduced-motion="false"]) *,body:not([data-reduced-motion="false"]) *::before,body:not([data-reduced-motion="false"]) *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+
+/* V3.1 public archive and owner ratings */
+.collection-tabs{display:flex;gap:7px;margin:0 0 18px;padding:5px;width:max-content;max-width:100%;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025)}
+.collection-tab{border:0;border-radius:8px;padding:9px 15px;background:transparent;color:var(--muted);font:600 12px/1 inherit;cursor:pointer;transition:background .2s,color .2s}
+.collection-tab.active{background:rgba(var(--accent-rgb),.14);color:var(--text)}
+.collection-tab span{margin-left:5px;color:var(--accent);font:10px "DM Mono",monospace}
+.quality-rating{color:var(--accent);font-size:10px;letter-spacing:.04em;white-space:nowrap}
+.archive-view{padding:6px 0 30px}
+.archive-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin:8px 0 24px}
+.archive-heading h2{font-size:clamp(27px,4vw,38px);letter-spacing:-.05em;margin:0 0 7px}
+.archive-total{color:var(--muted);font:10px "DM Mono",monospace;letter-spacing:.1em;white-space:nowrap}
+.archive-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.archive-card{min-width:0;padding:18px;border:1px solid var(--line);border-radius:15px;background:var(--card-bg,rgba(255,255,255,.025));backdrop-filter:blur(12px)}
+.archive-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.archive-icon{display:grid;place-items:center;width:36px;height:36px;border:1px solid rgba(var(--accent-rgb),.2);border-radius:11px;background:rgba(var(--accent-rgb),.08);color:var(--accent)}
+.retired-badge{padding:4px 8px;border:1px solid rgba(230,174,116,.2);border-radius:999px;background:rgba(230,174,116,.08);color:#e6b77e;font:9px "DM Mono",monospace;letter-spacing:.08em}
+.archive-card h3{margin:0 0 7px;font-size:15px;letter-spacing:-.02em}
+.archive-card>p:not(.archive-url){min-height:38px;margin:0 0 12px;color:var(--muted);font-size:12px;line-height:1.55}
+.archive-domain{color:var(--accent);font:10px "DM Mono",monospace;margin-bottom:7px}
+.archive-url{overflow-wrap:anywhere;margin:0 0 12px;color:var(--muted);font:10px/1.5 "DM Mono",monospace;user-select:text}
+.archive-date{color:var(--muted);font-size:10px}
+.archive-empty{grid-column:1/-1;padding:30px 0;color:var(--muted);font-size:13px}
+@media(max-width:800px){.archive-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.archive-list{grid-template-columns:1fr}.archive-heading{align-items:flex-start;flex-direction:column}.collection-tabs{width:100%}.collection-tab{flex:1}}
