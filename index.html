@@ -80,6 +80,11 @@
           </div>
         </div>
 
+        <div class="collection-tabs" role="tablist" aria-label="Collection sections">
+          <button class="collection-tab active" id="collection-tab" type="button" role="tab" aria-selected="true">Collection</button>
+          <button class="collection-tab" id="archive-tab" type="button" role="tab" aria-selected="false">History <span id="archive-count">0</span></button>
+        </div>
+        <div id="collection-view">
         <div class="results-line"><span id="results-label">SHOWING ALL LINKS</span><span id="results-count">03 RESULTS</span></div>
         <div id="link-grid" class="link-grid"></div>
         <div id="empty-state" class="empty-state" hidden>
@@ -88,6 +93,11 @@
           <p>Try another search. The link you're looking for might be hiding in plain sight.</p>
           <button id="reset-search">Clear search</button>
         </div>
+        </div>
+        <section id="archive-view" class="archive-view" hidden aria-labelledby="archive-heading">
+          <div class="archive-heading"><div><div class="eyebrow"><span class="eyebrow-dot"></span> THE ARCHIVE</div><h2 id="archive-heading">Retired links<span class="period">.</span></h2><p class="section-subtitle">Previously published links, kept for reference.</p></div><span class="archive-total" id="archive-total">0 ENTRIES</span></div>
+          <div id="archive-list" class="archive-list" aria-live="polite"><p class="archive-empty">Loading archive…</p></div>
+        </section>
       </section>
     </main>
 

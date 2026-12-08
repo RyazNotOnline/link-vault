@@ -23,7 +23,7 @@ async function loadLinksFromSupabase() {
 
     const { data, error } = await client
       .from("links")
-      .select("id,title,description,url,icon,featured,sort_order,is_active,created_at")
+      .select("id,title,description,url,icon,featured,sort_order,is_active,created_at,rating")
       .eq("is_active", true)
       .order("sort_order", { ascending: true })
       .order("created_at", { ascending: true });
@@ -38,7 +38,8 @@ async function loadLinksFromSupabase() {
       icon: link.icon || (link.title || "L").charAt(0).toUpperCase(),
       featured: Boolean(link.featured),
       sortOrder: link.sort_order ?? 0,
-      createdAt: link.created_at
+      createdAt: link.created_at,
+      rating: link.rating
     }));
     collectionStatus = "ready";
     renderLinks();
@@ -234,6 +235,13 @@ function renderLinks() {
     title.className = "card-title";
     title.textContent = link.name;
     titleRow.append(title);
+    if (Number.isInteger(link.rating) && link.rating >= 1 && link.rating <= 5) {
+      const rating = document.createElement("span");
+      rating.className = "quality-rating";
+      rating.textContent = "★".repeat(link.rating) + "☆".repeat(5 - link.rating);
+      rating.setAttribute("aria-label", "Owner rating: " + link.rating + " out of 5");
+      titleRow.append(rating);
+    }
     if (isRecentlyAdded(link)) {
       const badge = document.createElement("span");
       badge.className = "new-badge";
@@ -350,6 +358,91 @@ function renderLinks() {
   grid.hidden = items.length === 0;
   $("#clear-search").style.display = search.value ? "block" : "none";
 }
+async function loadPublicArchive() {
+  const list = $("#archive-list");
+  const count = $("#archive-count");
+  const total = $("#archive-total");
+  if (!publicSupabaseClient) return;
+  list.replaceChildren();
+  const loading = document.createElement("p");
+  loading.className = "archive-empty";
+  loading.textContent = "Loading archive…";
+  list.append(loading);
+  try {
+    const {data,error} = await publicSupabaseClient.from("link_archive")
+      .select("id,title,description,url,icon,rating,removed_at")
+      .order("removed_at",{ascending:false}).limit(100);
+    if (error) throw error;
+    count.textContent = String((data || []).length);
+    total.textContent = String((data || []).length).padStart(2,"0") + " ENTRIES";
+    list.replaceChildren();
+    if (!data?.length) {
+      const empty = document.createElement("p");
+      empty.className = "archive-empty";
+      empty.textContent = "No retired links yet. Removed links will be preserved here.";
+      list.append(empty);
+      return;
+    }
+    data.forEach(entry => {
+      const card = document.createElement("article");
+      card.className = "archive-card";
+      const top = document.createElement("div");
+      top.className = "archive-card-top";
+      const icon = document.createElement("span");
+      icon.className = "archive-icon";
+      icon.textContent = entry.icon || "🔗";
+      const retired = document.createElement("span");
+      retired.className = "retired-badge";
+      retired.textContent = "RETIRED";
+      top.append(icon,retired);
+      const title = document.createElement("h3");
+      title.textContent = entry.title || "Untitled link";
+      const description = document.createElement("p");
+      description.textContent = entry.description || "No description was saved.";
+      const domain = document.createElement("div");
+      domain.className = "archive-domain";
+      domain.textContent = safeDomain(entry.url);
+      const url = document.createElement("p");
+      url.className = "archive-url";
+      url.textContent = entry.url || "URL unavailable";
+      let ratingNode = null;
+      if (Number.isInteger(entry.rating) && entry.rating >= 1 && entry.rating <= 5) {
+        ratingNode = document.createElement("div");
+        ratingNode.className = "quality-rating archive-rating";
+        ratingNode.textContent = "★".repeat(entry.rating) + "☆".repeat(5 - entry.rating);
+        ratingNode.setAttribute("aria-label", "Owner rating: " + entry.rating + " out of 5");
+      }
+      const date = document.createElement("time");
+      date.className = "archive-date";
+      const removed = new Date(entry.removed_at);
+      date.textContent = Number.isNaN(removed.getTime()) ? "Removal date unavailable" : "Removed " + removed.toLocaleDateString(undefined,{dateStyle:"medium"});
+      card.append(top,title,description,domain,url);
+      if (ratingNode) card.append(ratingNode);
+      card.append(date);
+      list.append(card);
+    });
+  } catch (error) {
+    list.replaceChildren();
+    const warning = document.createElement("p");
+    warning.className = "archive-empty";
+    warning.textContent = "The archive couldn't load right now.";
+    list.append(warning);
+    console.warn("Link Vault archive could not be loaded.",error);
+  }
+}
+function setCollectionTab(tab) {
+  const archive = tab === "archive";
+  $("#collection-view").hidden = archive;
+  $("#archive-view").hidden = !archive;
+  $("#collection-tab").classList.toggle("active",!archive);
+  $("#archive-tab").classList.toggle("active",archive);
+  $("#collection-tab").setAttribute("aria-selected",String(!archive));
+  $("#archive-tab").setAttribute("aria-selected",String(archive));
+  if (archive) loadPublicArchive();
+}
+$("#collection-tab").addEventListener("click",()=>setCollectionTab("collection"));
+$("#archive-tab").addEventListener("click",()=>setCollectionTab("archive"));
+
 function loadSettings() {
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem("linkvault-settings") || "{}"); } catch {}

@@ -31,6 +31,7 @@
     $("#link-icon").value = "🔗";
     syncIconPreview();
     $("#link-order").value = "0";
+    $("#link-rating").value = "";
     $("#link-active").checked = true;
     $("#form-heading").textContent = "Add a link";
     $("#save-button").textContent = "Save link ↗";
@@ -111,7 +112,7 @@
       const before = entry.old_data;
       const after = entry.new_data;
       if (entry.action === "edited" && before && after) {
-        const changed = ["title", "url", "description", "icon", "featured", "sort_order", "is_active"]
+        const changed = ["title", "url", "description", "icon", "rating", "featured", "sort_order", "is_active"]
           .filter(key => before[key] !== after[key]);
         detail.textContent = changed.length ? "Updated: " + changed.join(", ").replaceAll("_", " ") : "Link details updated";
       } else if (entry.action === "deleted") {
@@ -141,6 +142,7 @@
     $("#link-icon").value = link.icon || "🔗";
     syncIconPreview();
     $("#link-order").value = link.sort_order ?? 0;
+    $("#link-rating").value = link.rating == null ? "" : String(link.rating);
     $("#link-featured").checked = Boolean(link.featured);
     $("#link-active").checked = Boolean(link.is_active);
     $("#form-heading").textContent = "Edit link";
@@ -324,6 +326,7 @@
       url:parsedDestination.href,
       description:$("#link-description").value.trim(),
       icon:$("#link-icon").value.trim() || "🔗",
+      rating:$("#link-rating").value ? Number($("#link-rating").value) : null,
       sort_order:Number.parseInt($("#link-order").value,10) || 0,
       featured:$("#link-featured").checked,
       is_active:$("#link-active").checked,

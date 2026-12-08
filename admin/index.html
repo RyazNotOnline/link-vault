@@ -52,6 +52,15 @@
               <div><label for="link-icon">Card icon (emoji or short text)</label><input id="link-icon" maxlength="8" value="🔗" placeholder="e.g. 🎮"><div class="icon-preview"><span id="icon-preview" aria-hidden="true">🔗</span><small>Card preview</small></div></div>
               <div><label for="link-order">Sort order</label><input id="link-order" type="number" value="0"></div>
             </div>
+            <label for="link-rating">Quality rating</label>
+            <select id="link-rating">
+              <option value="">Not rated</option>
+              <option value="1">★☆☆☆☆ — 1 / 5</option>
+              <option value="2">★★☆☆☆ — 2 / 5</option>
+              <option value="3">★★★☆☆ — 3 / 5</option>
+              <option value="4">★★★★☆ — 4 / 5</option>
+              <option value="5">★★★★★ — 5 / 5</option>
+            </select>
             <div class="check-row"><label><input id="link-featured" type="checkbox"> Featured link</label><label><input id="link-active" type="checkbox" checked> Published</label></div>
             <div class="form-actions"><button class="primary" type="submit" id="save-button">Save link <span>↗</span></button><button class="quiet-button" type="button" id="cancel-edit" hidden>Cancel</button></div>
             <p id="form-message" class="message" role="status"></p>
