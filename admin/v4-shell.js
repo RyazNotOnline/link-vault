@@ -190,15 +190,15 @@
     root.style.setProperty("--accent",accent.main);
     root.style.setProperty("--accent-soft",accent.soft);
     root.style.setProperty("--accent-rgb",accent.rgb);
-    $(".theme-choice").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.themeChoice===preferences.theme)));
-    $(".accent-choice").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.accentChoice===preferences.accent)));
-    $(".density-choice").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.densityChoice===preferences.density)));
+    $$(".theme-choice").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.themeChoice===preferences.theme)));
+    $$(".accent-choice").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.accentChoice===preferences.accent)));
+    $$(".density-choice").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.densityChoice===preferences.density)));
     const ambient=$("#ambient-toggle"), strength=$("#ambient-strength"), motion=$("#motion-toggle"), page=$("#default-page");
     if(ambient)ambient.checked=!!preferences.ambient;
     if(strength)strength.value=preferences.ambientStrength;
     if(motion)motion.checked=!!preferences.reduceMotion;
     if(page)page.value=preferences.defaultPage;
-    const resetButtons=$("[data-reset-preferences]");
+    const resetButtons=$$("[data-reset-preferences]");
     resetButtons.forEach(button=>button.disabled=false);
   }
   function updatePreference(key,value) {
@@ -206,14 +206,14 @@
     savePreferences();
     applyPreferences();
   }
-  $(".theme-choice").forEach(button=>button.addEventListener("click",()=>updatePreference("theme",button.dataset.themeChoice)));
-  $(".accent-choice").forEach(button=>button.addEventListener("click",()=>updatePreference("accent",button.dataset.accentChoice)));
-  $(".density-choice").forEach(button=>button.addEventListener("click",()=>updatePreference("density",button.dataset.densityChoice)));
+  $$(".theme-choice").forEach(button=>button.addEventListener("click",()=>updatePreference("theme",button.dataset.themeChoice)));
+  $$(".accent-choice").forEach(button=>button.addEventListener("click",()=>updatePreference("accent",button.dataset.accentChoice)));
+  $$(".density-choice").forEach(button=>button.addEventListener("click",()=>updatePreference("density",button.dataset.densityChoice)));
   $("#ambient-toggle")?.addEventListener("change",event=>updatePreference("ambient",event.target.checked));
   $("#ambient-strength")?.addEventListener("change",event=>updatePreference("ambientStrength",event.target.value));
   $("#motion-toggle")?.addEventListener("change",event=>updatePreference("reduceMotion",event.target.checked));
   $("#default-page")?.addEventListener("change",event=>updatePreference("defaultPage",event.target.value));
-  $("[data-reset-preferences]").forEach(button=>button.addEventListener("click",()=>{
+  $$("[data-reset-preferences]").forEach(button=>button.addEventListener("click",()=>{
     if(!window.confirm("Reset appearance and dashboard preferences to their defaults?"))return;
     preferences={...preferenceDefaults};
     try { localStorage.removeItem(preferenceKey); localStorage.removeItem("lv-admin-sidebar-collapsed"); }
