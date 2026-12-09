@@ -566,7 +566,39 @@
     }
   });
 
-  function start() {
+  function loadSupabaseScript(src) {
+    return new Promise((resolve,reject) => {
+      const script = document.createElement("script");
+      script.src = src;
+      script.async = true;
+      script.onload = () => resolve();
+      script.onerror = () => reject(new Error("Could not load " + new URL(src).hostname));
+      document.head.appendChild(script);
+    });
+  }
+  async function ensureSupabaseLibrary() {
+    const available = () => {
+      const library = window.supabase?.default || window.supabase;
+      return typeof library?.createClient === "function" ? library : null;
+    };
+    let library = available();
+    if (library) return library;
+    const mirrors = [
+      "https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js",
+      "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"
+    ];
+    for (const url of mirrors) {
+      try {
+        await loadSupabaseScript(url);
+        library = available();
+        if (library) return library;
+      } catch (error) {
+        console.warn("Supabase CDN fallback failed:", error.message);
+      }
+    }
+    return null;
+  }
+  async function start() {
     if (stagingPreview) {
       $("#staging-readonly").hidden = false;
       $("#save-button").disabled = true;
@@ -574,13 +606,13 @@
       $("#save-button").title = "Disabled in staging to protect live data";
       $("#save-draft").title = "Disabled in staging to protect live data";
     }
-    if (!window.supabase || !window.LINKVAULT_SUPABASE_URL || !window.LINKVAULT_SUPABASE_KEY) {
+    if (!window.LINKVAULT_SUPABASE_URL || !window.LINKVAULT_SUPABASE_KEY) {
       message(loginMessage,"Supabase configuration couldn't be loaded. Refresh the page or check the project settings.","error");
       return;
     }
-    const supabaseLibrary = window.supabase?.default || window.supabase;
-    if (typeof supabaseLibrary?.createClient !== "function") {
-      message(loginMessage,"The authentication library did not load. Check your connection, then refresh this page.","error");
+    const supabaseLibrary = await ensureSupabaseLibrary();
+    if (!supabaseLibrary) {
+      message(loginMessage,"Supabase's sign-in library couldn't be reached from this browser. Check your connection and try again.","error");
       return;
     }
     client = supabaseLibrary.createClient(window.LINKVAULT_SUPABASE_URL,window.LINKVAULT_SUPABASE_KEY);
