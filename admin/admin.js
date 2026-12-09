@@ -15,6 +15,7 @@
   let client;
   let currentLinks = [];
   let formBaseline = "";
+  const stagingPreview = location.hostname.endsWith(".vercel.app");
 
   function message(node, text, type = "") {
     node.textContent = text;
@@ -375,6 +376,7 @@
     }
   }
   async function deleteLink(link) {
+    if (stagingPreview) { message($("#dashboard-message"), "Staging preview is read-only. No collection changes can be made here.", "error"); return; }
     try {
       if (!await confirmDelete(link)) return;
       const {error} = await client.from("links").delete().eq("id",link.id);
@@ -428,6 +430,7 @@
 
   form.addEventListener("submit", async event => {
     event.preventDefault();
+    if (stagingPreview) { message(formMessage, "Staging preview is read-only. Save and publish are disabled to protect the live collection.", "error"); return; }
     const id = $("#link-id").value;
     const destination = $("#link-url").value.trim();
     let parsedDestination;
@@ -494,6 +497,7 @@
   $("#bulk-clear").addEventListener("click",()=>{selectedLinkIds.clear();renderLinks();});
   $("#bulk-action").addEventListener("change",event=>{$("#bulk-apply").disabled=!event.target.value||selectedLinkIds.size===0;});
   $("#bulk-apply").addEventListener("click",async()=>{
+    if (stagingPreview) { message($("#dashboard-message"), "Staging preview is read-only. Bulk changes are disabled.", "error"); return; }
     const action=$("#bulk-action").value;
     const ids=[...selectedLinkIds];
     if(!action||!ids.length)return;
@@ -562,6 +566,13 @@
   });
 
   function start() {
+    if (stagingPreview) {
+      $("#staging-readonly").hidden = false;
+      $("#save-button").disabled = true;
+      $("#save-draft").disabled = true;
+      $("#save-button").title = "Disabled in staging to protect live data";
+      $("#save-draft").title = "Disabled in staging to protect live data";
+    }
     if (!window.supabase || !window.LINKVAULT_SUPABASE_URL || !window.LINKVAULT_SUPABASE_KEY) {
       message(loginMessage,"Supabase configuration couldn't be loaded. Refresh the page or check the project settings.","error");
       return;
