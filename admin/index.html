@@ -201,12 +201,12 @@
               <div class="surface-heading"><div><div class="eyebrow">IDENTITY</div><h2>Branding</h2></div></div>
               <label for="studio-brand-name">Site name</label><input id="studio-brand-name" maxlength="32" value="linkvault">
               <label for="studio-tagline">Short introduction</label><input id="studio-tagline" maxlength="90" value="A collection worth keeping.">
-              <label for="studio-accent">Brand accent</label><select id="studio-accent"><option value="violet">Electric violet</option><option value="blue">Signal blue</option><option value="teal">Deep teal</option><option value="rose">Rose</option></select>
+              <label for="studio-accent">Brand accent</label><select id="studio-accent"><option value="violet">Electric violet</option><option value="blue">Signal blue</option><option value="mint">Soft mint</option><option value="rose">Rose</option></select>
               <label for="studio-theme">Public theme</label><select id="studio-theme"><option value="dark">Dark</option><option value="light">Light</option></select>
               <div class="studio-section-divider"></div>
               <div class="surface-heading"><div><div class="eyebrow">ATMOSPHERE</div><h2>Public appearance</h2></div></div>
               <label for="studio-background">Background</label><select id="studio-background"><option value="aurora">Quiet aurora</option><option value="midnight">Midnight grid</option><option value="plain">Clean solid</option></select>
-              <label for="studio-card-style">Card treatment</label><select id="studio-card-style"><option value="glass">Layered glass</option><option value="solid">Solid panels</option><option value="minimal">Minimal outline</option></select>
+              <label for="studio-card-style">Card treatment</label><select id="studio-card-style"><option value="glass">Layered glass</option><option value="solid">Solid panels</option><option value="outline">Minimal outline</option></select>
               <label for="studio-layout-mode">Collection layout</label><select id="studio-layout-mode"><option value="grid">Responsive grid</option><option value="list">Editorial list</option><option value="compact">Compact grid</option></select>
               <label for="studio-width">Content width</label><select id="studio-width"><option value="standard">Standard</option><option value="wide">Wide</option><option value="narrow">Narrow</option></select>
               <label class="setting-row studio-toggle"><span><strong>Ambient motion</strong><small>Keep the public background gently animated.</small></span><input id="studio-motion" type="checkbox" checked></label>
@@ -214,7 +214,7 @@
               <p class="muted studio-footnote">Draft settings are stored on this device only. They affect the preview frame, not the live public site or Supabase.</p>
             </section>
             <section class="surface studio-preview-panel">
-              <div class="surface-heading"><div><div class="eyebrow">LIVE PREVIEW</div><h2>Public collection</h2></div><span class="preview-live"><i></i> LOCAL</span></div>
+              <div class="surface-heading"><div><div class="eyebrow">LIVE PREVIEW</div><h2>Public collection</h2></div><span class="preview-live" id="studio-preview-status"><i></i> CONNECTING</span></div>
               <div class="studio-frame-shell"><iframe id="studio-public-frame" title="Live public Link Vault preview" src="../?studioPreview=1" loading="eager" referrerpolicy="same-origin"></iframe><div class="studio-frame-caption">REAL PUBLIC PAGE <span>·</span> TEMPORARY PREVIEW</div></div>
               <p class="preview-note"><span>✦</span><span>This is the actual public page with your draft settings applied temporarily. Nothing is published or written to the database.</span></p>
             </section>
