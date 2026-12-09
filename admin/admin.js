@@ -414,7 +414,7 @@
     button.disabled = true;
     message(loginMessage, "Signing in…");
     try {
-      if (!client?.auth) throw new Error("Secure sign-in could not initialize. Refresh this page; if the issue continues, the authentication library may be unavailable.");
+      if (!client?.auth) throw new Error("Sign-in is not ready yet. Refresh the page; if this continues, admin initialization failed before Supabase became available.");
       const {data,error} = await client.auth.signInWithPassword({
         email:$("#email").value.trim(),
         password:$("#password").value
@@ -636,6 +636,17 @@
       }
     });
   }
-  resetForm();
-  start();
+  const loginButton = loginForm.querySelector('button[type="submit"]');
+  loginButton.disabled = true;
+  message(loginMessage, "Preparing secure sign-in…");
+  try {
+    resetForm();
+  } catch (error) {
+    console.error("Link Vault editor preview initialization failed:", error);
+  }
+  start().catch(error => {
+    loginButton.disabled = true;
+    message(loginMessage, "Admin initialization failed: " + (error?.message || "Unexpected error"), "error");
+    console.error("Link Vault admin initialization failed:", error);
+  });
 })();
