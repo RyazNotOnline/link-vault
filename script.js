@@ -760,7 +760,40 @@ if (studioPreviewMode && window.parent !== window) {
   window.parent.postMessage({type:"LV_STUDIO_PREVIEW_READY"}, window.location.origin);
 }
 
+
+async function loadPublishedSiteSettings(){
+ try{
+  await window.__supabaseReady;
+  if(!window.supabase?.createClient||!window.LINKVAULT_SUPABASE_URL||!window.LINKVAULT_SUPABASE_KEY)return;
+  const c=window.supabase.createClient(window.LINKVAULT_SUPABASE_URL,window.LINKVAULT_SUPABASE_KEY);
+  const {data,error}=await c.from("site_settings").select("published_settings").eq("id",true).maybeSingle();
+  if(error){if(error.code!=="42P01"&&error.code!=="PGRST205")console.warn("Published site settings unavailable.",error);return}
+  const s=data?.published_settings;if(!s||typeof s!=="object"||Array.isArray(s))return;
+  const safe=(v,f,n)=>String(v??f).trim().slice(0,n),brand=safe(s["brand-name"],"linkvault",32)||"linkvault";
+  $(".brand-name, .hero-brand > span:last-of-type").forEach(n=>n.textContent=brand);
+  const fb=$(".footer > span:nth-child(2)");if(fb)fb.textContent=brand;
+  const bl=$(".brand");if(bl)bl.setAttribute("aria-label",brand+" home");
+  const cp=s.content||{};
+  const label=(sel,v,f)=>{const n=$(sel);if(!n)return;const dot=n.querySelector(".eyebrow-dot");n.textContent=safe(v,f,64)||f;if(dot)n.prepend(dot)};
+  label(".hero-rule small",cp["hero-label"],"YOUR COLLECTION");label(".collection-heading .eyebrow",cp["collection-eyebrow"],"THE COLLECTION");
+  const h=$(".collection-heading h1");if(h){h.textContent=safe(cp["collection-title"],"All your links",64)||"All your links";const period=document.createElement("span");period.className="period";period.textContent=".";h.append(period)}
+  const sub=$(".collection-heading .section-subtitle");if(sub)sub.textContent=safe(cp["collection-subtitle"],"Everything, exactly where you need it.",120);
+  const empty=$("#empty-state h2");if(empty)empty.textContent=safe(cp["empty-title"],"No matches found",64);
+  const vis=s.visibility||{},show=(sel,k)=>{const n=$(sel);if(n)n.hidden=vis[k]===false};
+  show(".hero-meta","show-hero-meta");show(".scroll-cue","show-scroll-cue");show("#archive-tab","show-archive-tab");show(".footer","show-footer");
+  const allowed=(v,a,d)=>a.includes(v)?v:d;
+  applySetting("theme",allowed(s.theme,["dark","light"],"dark"),false);
+  applySetting("accent",allowed(s.accent,["violet","blue","mint","rose"],"violet"),false);
+  applySetting("card",allowed(s["card-style"],["glass","solid","outline"],"glass"),false);
+  document.body.dataset.studioBackground=allowed(s.background,["aurora","midnight","plain"],"aurora");
+  document.body.dataset.studioWidth=allowed(s.width,["standard","wide","narrow"],"standard");
+  document.body.dataset.view=allowed(s["layout-mode"],["grid","list","compact"],"grid");
+  $(".view-button").forEach(b=>b.classList.toggle("active",b.dataset.view===document.body.dataset.view));
+  document.body.dataset.motion=s.motion===false?"none":"aurora";
+ }catch(e){console.warn("Could not load published Site Studio settings.",e)}
+}
 $("#footer-date").textContent = "EST. 2026";
 loadSettings();
 renderLinks();
 loadLinksFromSupabase();
+loadPublishedSiteSettings();
