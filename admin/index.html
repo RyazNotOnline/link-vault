@@ -117,8 +117,18 @@
               </form>
             </section>
             <section class="surface list-panel">
-              <div class="surface-heading"><div><div class="eyebrow">COLLECTION</div><h2>All links</h2></div><button id="refresh-button" class="button button-quiet" type="button">↻ Refresh</button></div>
-              <div id="links-list" class="links-list"><p class="muted">Loading links…</p></div>
+              <div class="surface-heading"><div><div class="eyebrow">COLLECTION</div><h2>All links</h2><p id="link-result-count" class="muted result-count">Loading collection…</p></div><button id="refresh-button" class="button button-quiet" type="button">↻ Refresh</button></div>
+              <div class="link-tools">
+                <label class="search-field"><span>⌕</span><input id="link-search" type="search" placeholder="Search name, URL, description…" autocomplete="off"></label>
+                <div class="filter-row">
+                  <select id="rating-filter" aria-label="Filter by rating"><option value="all">All ratings</option><option value="unrated">Unrated</option><option value="1">Common · 1</option><option value="2">Rare · 2</option><option value="3">Epic · 3</option><option value="4">Legendary · 4</option><option value="5">Mythic · 5</option></select>
+                  <select id="status-filter" aria-label="Filter by status"><option value="all">All statuses</option><option value="published">Published</option><option value="hidden">Hidden</option><option value="featured">Featured</option></select>
+                  <select id="link-sort" aria-label="Sort links"><option value="default">Default order</option><option value="title-asc">Name A–Z</option><option value="title-desc">Name Z–A</option><option value="rating-desc">Highest rating</option><option value="recent">Recently updated</option><option value="oldest">Oldest first</option></select>
+                </div>
+                <div class="view-toolbar"><label class="select-visible"><input id="select-all-links" type="checkbox"> Select all visible</label><div class="view-switches" role="group" aria-label="Link display mode"><button class="view-switch" data-view-mode="list" type="button" aria-label="List view">☰</button><button class="view-switch" data-view-mode="grid" type="button" aria-label="Grid view">▦</button><button class="view-switch" data-view-mode="compact" type="button" aria-label="Compact view">≡</button></div></div>
+              </div>
+              <div id="bulk-toolbar" class="bulk-toolbar" hidden><strong id="selected-count">0 selected</strong><button id="select-visible" type="button">Select visible</button><select id="bulk-action" aria-label="Bulk action"><option value="">Choose action…</option><option value="feature">Feature selected</option><option value="unfeature">Unfeature selected</option><option value="publish">Publish selected</option><option value="hide">Hide selected</option><option value="archive">Archive selected</option></select><button id="bulk-apply" class="button button-primary" type="button" disabled>Apply</button><button id="bulk-clear" class="button button-quiet" type="button">Clear</button></div>
+              <div id="links-list" class="links-list view-list"><p class="muted">Loading links…</p></div>
             </section>
           </div>
         </section>
