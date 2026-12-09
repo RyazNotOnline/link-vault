@@ -1,5 +1,6 @@
 (() => {
   const $ = selector => document.querySelector(selector);
+  const $$ = selector => [...document.querySelectorAll(selector)];
   const loginView = $("#login-view");
   const dashboardView = $("#dashboard-view");
   const loginForm = $("#login-form");
@@ -317,7 +318,11 @@
       const {data,error} = await client.from("links").select("*").order("sort_order",{ascending:true}).order("created_at",{ascending:false});
       if (error) throw error;
       currentLinks = data || [];
+      const liveIds = new Set(currentLinks.map(link=>String(link.id)));
+      for (const id of selectedLinkIds) if (!liveIds.has(id)) selectedLinkIds.delete(id);
       renderLinks();
+      const count = $("#link-result-count");
+      if (count) count.textContent = currentLinks.length + " links · " + filteredLinks().length + " shown";
       await loadHistory();
       await loadAnalytics();
 
@@ -423,6 +428,55 @@
     }
   });
 
+  $("#link-search").addEventListener("input",()=>{renderLinks();$("#link-result-count").textContent=currentLinks.length+" links · "+filteredLinks().length+" shown";});
+  ["rating-filter","status-filter","link-sort"].forEach(id=>$("#"+id).addEventListener("change",()=>{renderLinks();$("#link-result-count").textContent=currentLinks.length+" links · "+filteredLinks().length+" shown";}));
+  $$(".view-switch").forEach(button=>button.addEventListener("click",()=>{
+    linkView=button.dataset.viewMode;
+    localStorage.setItem("lv-admin-link-view",linkView);
+    renderLinks();
+  }));
+  $("#select-all-links").addEventListener("change",event=>{
+    const visible=filteredLinks();
+    visible.forEach(link=>{if(event.target.checked)selectedLinkIds.add(String(link.id));else selectedLinkIds.delete(String(link.id));});
+    renderLinks();
+  });
+  $("#select-visible").addEventListener("click",()=>{
+    const visible=filteredLinks();
+    const allSelected=visible.length>0&&visible.every(link=>selectedLinkIds.has(String(link.id)));
+    visible.forEach(link=>{if(allSelected)selectedLinkIds.delete(String(link.id));else selectedLinkIds.add(String(link.id));});
+    renderLinks();
+  });
+  $("#bulk-clear").addEventListener("click",()=>{selectedLinkIds.clear();renderLinks();});
+  $("#bulk-action").addEventListener("change",event=>{$("#bulk-apply").disabled=!event.target.value||selectedLinkIds.size===0;});
+  $("#bulk-apply").addEventListener("click",async()=>{
+    const action=$("#bulk-action").value;
+    const ids=[...selectedLinkIds];
+    if(!action||!ids.length)return;
+    const names=currentLinks.filter(link=>ids.includes(String(link.id))).map(link=>link.title||"Untitled link");
+    const label={feature:"feature",unfeature:"remove featured status from",publish:"publish",hide:"hide",archive:"archive"}[action];
+    if(!window.confirm("Apply this action to "+ids.length+" selected links?\n\n"+label+":\n"+names.slice(0,8).join("\n")+(names.length>8?"\n…and "+(names.length-8)+" more":"")+(action==="archive"?"\n\nArchived links are copied to the public archive and removed from the active collection.":"")))return;
+    const button=$("#bulk-apply");
+    button.disabled=true;
+    button.textContent="Applying…";
+    try{
+      let result;
+      if(action==="archive") result=await client.from("links").delete().in("id",ids);
+      else {
+        const payload=action==="feature"?{featured:true}:action==="unfeature"?{featured:false}:action==="publish"?{is_active:true}:{is_active:false};
+        result=await client.from("links").update({...payload,updated_at:new Date().toISOString()}).in("id",ids);
+      }
+      if(result.error)throw result.error;
+      selectedLinkIds.clear();
+      $("#bulk-action").value="";
+      const refreshed=await loadLinks();
+      if(refreshed)message($("#dashboard-message"),ids.length+" links updated.", "success");
+    }catch(error){
+      message($("#dashboard-message"),"Bulk action failed: "+(error?.message||"Unexpected error"),"error");
+    }finally{
+      button.textContent="Apply";
+      button.disabled=!$("#bulk-action").value||selectedLinkIds.size===0;
+    }
+  });
   $("#link-title").addEventListener("input",syncIdentityPreview);
   $("#cancel-edit").addEventListener("click",resetForm);
   $("#refresh-button").addEventListener("click",loadLinks);
