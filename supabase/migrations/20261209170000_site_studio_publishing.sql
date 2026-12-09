@@ -8,7 +8,7 @@ create table if not exists public.site_settings (
 );
 alter table public.site_settings enable row level security;
 revoke all on table public.site_settings from anon, authenticated;
-grant select (published_settings, updated_at) on table public.site_settings to anon;
+grant select (id, published_settings, updated_at) on table public.site_settings to anon;
 grant select, insert, update on table public.site_settings to authenticated;
 drop policy if exists "Public can read published site settings" on public.site_settings;
 create policy "Public can read published site settings" on public.site_settings for select to anon, authenticated using (true);
