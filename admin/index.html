@@ -45,7 +45,7 @@
         <button class="nav-item active" type="button" data-page="overview"><span class="nav-icon">◫</span><span class="nav-label">Overview</span></button>
         <button class="nav-item" type="button" data-page="links"><span class="nav-icon">▤</span><span class="nav-label">Link Management</span></button>
         <button class="nav-item" type="button" data-page="add"><span class="nav-icon">＋</span><span class="nav-label">Add Link</span></button>
-        <button class="nav-item" type="button" data-page="archive" disabled title="Planned for a later V4 phase"><span class="nav-icon">▣</span><span class="nav-label">Archive</span><span class="nav-soon">LATER</span></button>
+        <button class="nav-item" type="button" data-page="archive"><span class="nav-icon">▣</span><span class="nav-label">Archive</span><span class="nav-soon">LATER</span></button>
         <button class="nav-item" type="button" data-page="history"><span class="nav-icon">↺</span><span class="nav-label">History</span></button>
         <button class="nav-item" type="button" data-page="analytics"><span class="nav-icon">⌁</span><span class="nav-label">Analytics</span></button>
       </nav>
@@ -173,7 +173,14 @@
           <section class="surface analytics-panel"><div id="analytics-summary" class="analytics-summary" aria-live="polite"><p class="muted">Loading analytics…</p></div></section>
         </section>
 
-        <section class="page-view future-view" data-view="archive"><div class="eyebrow">WORKSPACE</div><h1>Archive</h1><p class="muted">The archive workspace is scheduled for a later V4 phase. Existing archive data remains untouched.</p></section>
+        <section class="page-view" data-view="archive">
+          <div class="page-heading"><div><div class="eyebrow">RETIRED LINKS</div><h1>Archive</h1><p class="muted">Browse links removed from the public collection. Archived records are preserved separately.</p></div><button id="archive-refresh" class="button button-quiet" type="button">↻ Refresh</button></div>
+          <section class="surface archive-panel">
+            <div class="archive-tools"><label class="search-field"><span>⌕</span><input id="archive-search" type="search" placeholder="Search archived links…" autocomplete="off"></label><span id="archive-count" class="muted result-count">Loading archive…</span></div>
+            <div id="archive-list" class="archive-list" aria-live="polite"><p class="muted">Loading archive…</p></div>
+            <p class="archive-footnote muted">Restore and permanent-retention controls will be added after a dedicated, admin-verified database workflow is in place.</p>
+          </section>
+        </section>
         <section class="page-view future-view" data-view="appearance"><div class="eyebrow">SYSTEM</div><h1>Appearance</h1><p class="muted">Admin-only theme and interface preferences are scheduled for a later V4 phase.</p></section>
         <section class="page-view future-view" data-view="settings"><div class="eyebrow">SYSTEM</div><h1>Settings</h1><p class="muted">Account and application settings are scheduled for a later V4 phase.</p></section>
         <p id="dashboard-message" class="message global-message" role="status"></p>
