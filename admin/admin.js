@@ -25,7 +25,7 @@
   }
   function renderRarity(node, value, baseClass) {
     const tier = Number(value);
-    const names = {1:"Common",2:"Rare",3:"Epic",4:"Legendary",5:"Mythic"};
+    const names = {1:"Common",2:"Rare",3:"Epic",4:"Legendary",5:"Mythic",6:"Secret"};
     node.replaceChildren();
     node.className = baseClass;
     if (!Number.isInteger(tier) || tier < 1 || tier > 6) {
