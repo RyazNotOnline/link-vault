@@ -687,25 +687,25 @@ if (studioPreviewMode && window.parent !== window) {
     const safeText=(value,fallback,limit)=>String(value??fallback).trim().slice(0,limit);
     const brand=safeText(settings["brand-name"],"linkvault",32)||"linkvault";
     $$(".brand-name, .hero-brand > span:last-of-type").forEach(node=>node.textContent=brand);
-    const footerBrand=$$(".footer > span:nth-child(2)");if(footerBrand)footerBrand.textContent=brand;
-    const brandLink=$$(".brand");if(brandLink)brandLink.setAttribute("aria-label",brand+" home");
+    const footerBrand=$(".footer > span:nth-child(2)");if(footerBrand)footerBrand.textContent=brand;
+    const brandLink=$(".brand");if(brandLink)brandLink.setAttribute("aria-label",brand+" home");
     const content=settings.content&&typeof settings.content==="object"?settings.content:{};
     const setLabel=(selector,value,fallback)=>{
-      const node=$$(selector);if(!node)return;
+      const node=$(selector);if(!node)return;
       const dot=node.querySelector(".eyebrow-dot");
       node.textContent=safeText(value,fallback,64)||fallback;
       if(dot)node.prepend(dot);
     };
     setLabel(".hero-rule small",content["hero-label"],"YOUR COLLECTION");
     setLabel(".collection-heading .eyebrow",content["collection-eyebrow"],"THE COLLECTION");
-    const heading=$$(".collection-heading h1");
+    const heading=$(".collection-heading h1");
     if(heading){heading.textContent=safeText(content["collection-title"],"All your links",64)||"All your links";const period=document.createElement("span");period.className="period";period.textContent=".";heading.append(period);}
-    const subtitle=$$(".collection-heading .section-subtitle");
+    const subtitle=$(".collection-heading .section-subtitle");
     if(subtitle)subtitle.textContent=safeText(content["collection-subtitle"],"Everything, exactly where you need it.",120);
-    const emptyTitle=$$("#empty-state h2");
+    const emptyTitle=$("#empty-state h2");
     if(emptyTitle)emptyTitle.textContent=safeText(content["empty-title"],"No matches found",64);
     const visibility=settings.visibility&&typeof settings.visibility==="object"?settings.visibility:{};
-    const visible=(selector,key)=>{const node=$$(selector);if(node)node.hidden=visibility[key]===false;};
+    const visible=(selector,key)=>{const node=$(selector);if(node)node.hidden=visibility[key]===false;};
     visible(".hero-meta","show-hero-meta");visible(".scroll-cue","show-scroll-cue");
     visible("#archive-tab","show-archive-tab");visible(".footer","show-footer");
     applySetting("theme",allowed(settings.theme,["dark","light"],"dark"),false);
@@ -737,15 +737,15 @@ async function loadPublishedSiteSettings(){
   const s=data?.published_settings;if(!s||typeof s!=="object"||Array.isArray(s))return;
   const safe=(v,f,n)=>String(v??f).trim().slice(0,n),brand=safe(s["brand-name"],"linkvault",32)||"linkvault";
   $$(".brand-name, .hero-brand > span:last-of-type").forEach(n=>n.textContent=brand);
-  const fb=$$(".footer > span:nth-child(2)");if(fb)fb.textContent=brand;
-  const bl=$$(".brand");if(bl)bl.setAttribute("aria-label",brand+" home");
+  const fb=$(".footer > span:nth-child(2)");if(fb)fb.textContent=brand;
+  const bl=$(".brand");if(bl)bl.setAttribute("aria-label",brand+" home");
   const cp=s.content||{};
-  const label=(sel,v,f)=>{const n=$$(sel);if(!n)return;const dot=n.querySelector(".eyebrow-dot");n.textContent=safe(v,f,64)||f;if(dot)n.prepend(dot)};
+  const label=(sel,v,f)=>{const n=$(sel);if(!n)return;const dot=n.querySelector(".eyebrow-dot");n.textContent=safe(v,f,64)||f;if(dot)n.prepend(dot)};
   label(".hero-rule small",cp["hero-label"],"YOUR COLLECTION");label(".collection-heading .eyebrow",cp["collection-eyebrow"],"THE COLLECTION");
-  const h=$$(".collection-heading h1");if(h){h.textContent=safe(cp["collection-title"],"All your links",64)||"All your links";const period=document.createElement("span");period.className="period";period.textContent=".";h.append(period)}
-  const sub=$$(".collection-heading .section-subtitle");if(sub)sub.textContent=safe(cp["collection-subtitle"],"Everything, exactly where you need it.",120);
-  const empty=$$("#empty-state h2");if(empty)empty.textContent=safe(cp["empty-title"],"No matches found",64);
-  const vis=s.visibility||{},show=(sel,k)=>{const n=$$(sel);if(n)n.hidden=vis[k]===false};
+  const h=$(".collection-heading h1");if(h){h.textContent=safe(cp["collection-title"],"All your links",64)||"All your links";const period=document.createElement("span");period.className="period";period.textContent=".";h.append(period)}
+  const sub=$(".collection-heading .section-subtitle");if(sub)sub.textContent=safe(cp["collection-subtitle"],"Everything, exactly where you need it.",120);
+  const empty=$("#empty-state h2");if(empty)empty.textContent=safe(cp["empty-title"],"No matches found",64);
+  const vis=s.visibility||{},show=(sel,k)=>{const n=$(sel);if(n)n.hidden=vis[k]===false};
   show(".hero-meta","show-hero-meta");show(".scroll-cue","show-scroll-cue");show("#archive-tab","show-archive-tab");show(".footer","show-footer");
   const allowed=(v,a,d)=>a.includes(v)?v:d;
   applySetting("theme",allowed(s.theme,["dark","light"],"dark"),false);
