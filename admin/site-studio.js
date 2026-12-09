@@ -11,7 +11,19 @@
   };
   const storageKey = "lv-site-studio-draft-v1";
   const frame = $("studio-public-frame");
-  if (!frame) return;
+  const frameShell = $("studio-frame-shell");
+  if (!frame || !frameShell) return;
+  document.querySelectorAll("[data-preview-size]").forEach(button=>{
+    button.addEventListener("click",()=>{
+      const size=button.dataset.previewSize;
+      frameShell.dataset.previewSize=size;
+      document.querySelectorAll("[data-preview-size]").forEach(item=>{
+        const active=item===button;
+        item.classList.toggle("active",active);
+        item.setAttribute("aria-pressed",String(active));
+      });
+    });
+  });
   const state = {};
   const previewStatus = $("studio-preview-status");
   function setPreviewStatus(value) { if (previewStatus) previewStatus.lastChild.textContent = " " + value; }
