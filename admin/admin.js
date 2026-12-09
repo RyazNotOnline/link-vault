@@ -414,6 +414,7 @@
     button.disabled = true;
     message(loginMessage, "Signing in…");
     try {
+      if (!client?.auth) throw new Error("Secure sign-in could not initialize. Refresh this page; if the issue continues, the authentication library may be unavailable.");
       const {data,error} = await client.auth.signInWithPassword({
         email:$("#email").value.trim(),
         password:$("#password").value
@@ -424,7 +425,6 @@
       message(loginMessage, error?.message || "Sign-in failed. Please try again.", "error");
     } finally {
       button.disabled = false;
-      if (draftButton) draftButton.disabled = false;
     }
   });
 
@@ -473,6 +473,7 @@
       message(formMessage,"Save failed: " + (error?.message || "Unexpected error"),"error");
     } finally {
       button.disabled = false;
+      if (draftButton) draftButton.disabled = false;
     }
   });
 
@@ -577,7 +578,17 @@
       message(loginMessage,"Supabase configuration couldn't be loaded. Refresh the page or check the project settings.","error");
       return;
     }
-    client = window.supabase.createClient(window.LINKVAULT_SUPABASE_URL,window.LINKVAULT_SUPABASE_KEY);
+    const supabaseLibrary = window.supabase?.default || window.supabase;
+    if (typeof supabaseLibrary?.createClient !== "function") {
+      message(loginMessage,"The authentication library did not load. Check your connection, then refresh this page.","error");
+      return;
+    }
+    client = supabaseLibrary.createClient(window.LINKVAULT_SUPABASE_URL,window.LINKVAULT_SUPABASE_KEY);
+    if (!client?.auth) {
+      client = null;
+      message(loginMessage,"Authentication could not initialize. Refresh the page and try again.","error");
+      return;
+    }
     client.auth.getSession()
       .then(({data,error}) => {
         if (error) throw error;
