@@ -107,46 +107,40 @@
   function copyFeed(sourceSelector,targetSelector,kind) {
     const source = $(sourceSelector), target = $(targetSelector);
     if (!source || !target) return;
-    const observer = new MutationObserver(() => {
+    function render() {
       target.replaceChildren();
       const rows = kind === "history" ? $$(".history-row",source).slice(0,4) : $$(".analytics-row",source).slice(0,5);
       if (!rows.length) {
         const p = document.createElement("p");
         p.className = "muted";
-        p.textContent = source.textContent.includes("No ") ? source.textContent.trim() : (kind === "history" ? "No recent changes recorded." : "No click activity recorded yet.");
+        p.textContent = kind === "history" ? "No recent changes recorded." : "No click activity recorded yet.";
         target.append(p);
         return;
       }
       rows.forEach(row => {
-        const item = document.createElement("div");
-        item.className = "feed-row";
+        const item = document.createElement("div"); item.className = "feed-row";
         const dot = document.createElement("span"); dot.className = "feed-dot";
         const copy = document.createElement("div"); copy.className = "feed-copy";
         const strong = document.createElement("strong");
         const small = document.createElement("small");
-        const value = document.createElement("span"); value.className = "feed-value";
         if (kind === "history") {
           strong.textContent = $(".history-heading strong",row)?.textContent || "Collection update";
           small.textContent = ($(".history-action",row)?.textContent || "Update") + " · " + ($(".history-time",row)?.textContent || "");
         } else {
           strong.textContent = $("strong",row)?.textContent || "Link";
           small.textContent = "Recorded opens";
-          value.textContent = $("span",row)?.textContent || "0";
         }
         copy.append(strong,small); item.append(dot,copy);
-        if (kind === "analytics") item.append(value);
+        if (kind === "analytics") {
+          const value = document.createElement("span"); value.className = "feed-value";
+          value.textContent = $("span",row)?.textContent || "0"; item.append(value);
+        }
         target.append(item);
       });
-    });
-    const observer = new MutationObserver(() => observerCallback());
-    function observerCallback(){ 
-      target.replaceChildren();
-      const rows = kind === "history" ? $$(".history-row",source).slice(0,4) : $$(".analytics-row",source).slice(0,5);
-      if (!rows.length) { const p=document.createElement("p");p.className="muted";p.textContent=kind==="history"?"No recent changes recorded.":"No click activity recorded yet.";target.append(p);return; }
-      rows.forEach(row=>{const item=document.createElement("div");item.className="feed-row";const dot=document.createElement("span");dot.className="feed-dot";const copy=document.createElement("div");copy.className="feed-copy";const strong=document.createElement("strong");const small=document.createElement("small");const value=document.createElement("span");value.className="feed-value";if(kind==="history"){strong.textContent=$(".history-heading strong",row)?.textContent||"Collection update";small.textContent=($(".history-action",row)?.textContent||"Update")+" · "+($(".history-time",row)?.textContent||"");}else{strong.textContent=$("strong",row)?.textContent||"Link";small.textContent="Recorded opens";value.textContent=$("span",row)?.textContent||"0";}copy.append(strong,small);item.append(dot,copy);if(kind==="analytics")item.append(value);target.append(item);});
     }
+    const observer = new MutationObserver(render);
     observer.observe(source,{childList:true,subtree:true,characterData:true});
-    observerCallback();
+    render();
   }
   copyFeed("#history-list","#overview-activity","history");
   copyFeed("#analytics-summary","#overview-popular","analytics");
