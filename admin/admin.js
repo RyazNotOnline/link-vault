@@ -10,6 +10,8 @@
   const list = $("#links-list");
   const historyList = $("#history-list");
   const analyticsSummary = $("#analytics-summary");
+  const archiveList = $("#archive-list");
+  let archivedLinks = [];
 
   const deleteDialog = $("#delete-dialog");
   let client;
@@ -282,6 +284,68 @@
       }
     });
   }
+  function renderArchive() {
+    const query = ($("#archive-search")?.value || "").trim().toLowerCase();
+    const items = archivedLinks.filter(item => [item.title,item.url,item.description].join(" ").toLowerCase().includes(query));
+    archiveList.replaceChildren();
+    $("#archive-count").textContent = items.length + (items.length === 1 ? " archived link" : " archived links");
+    if (!items.length) {
+      const empty = document.createElement("p");
+      empty.className = "muted empty-links";
+      empty.textContent = archivedLinks.length ? "No archived links match your search." : "Nothing has been archived yet.";
+      archiveList.append(empty);
+      return;
+    }
+    items.forEach(item => {
+      const row = document.createElement("article");
+      row.className = "archive-row";
+      const copy = document.createElement("div");
+      copy.className = "archive-copy";
+      const title = document.createElement("strong");
+      title.textContent = item.title || "Untitled link";
+      const url = document.createElement("a");
+      url.href = item.url;
+      url.target = "_blank";
+      url.rel = "noopener noreferrer";
+      url.textContent = item.url;
+      const description = document.createElement("p");
+      description.className = "muted";
+      description.textContent = item.description || "No description";
+      copy.append(title,url,description);
+      const meta = document.createElement("time");
+      meta.className = "archive-time";
+      const removed = new Date(item.removed_at);
+      meta.textContent = Number.isNaN(removed.getTime()) ? "Date unavailable" : "Archived " + removed.toLocaleDateString(undefined,{dateStyle:"medium"});
+      row.append(copy,meta);
+      archiveList.append(row);
+    });
+  }
+  async function loadArchive() {
+    archiveList.replaceChildren();
+    const loading = document.createElement("p");
+    loading.className = "muted";
+    loading.textContent = "Loading archive…";
+    archiveList.append(loading);
+    try {
+      const {data,error} = await client.from("link_archive")
+        .select("id,title,description,url,rating,removed_at")
+        .order("removed_at",{ascending:false})
+        .limit(500);
+      if (error) throw error;
+      archivedLinks = data || [];
+      renderArchive();
+      return true;
+    } catch (error) {
+      archiveList.replaceChildren();
+      const warning = document.createElement("p");
+      warning.className = "message error";
+      warning.textContent = "Archive couldn't load: " + (error?.message || "Check archive table access.");
+      archiveList.append(warning);
+      $("#archive-count").textContent = "Unavailable";
+      return false;
+    }
+  }
+
   async function loadHistory() {
     try {
       const {data,error} = await client.from("link_history")
@@ -546,6 +610,9 @@
   $("#cancel-edit").addEventListener("click",()=>{if(updateUnsavedState()&&!window.confirm("Discard your unsaved changes?"))return;resetForm();window.LVAdminNavigate?.("links",{preserveForm:true});});
   $("#refresh-button").addEventListener("click",loadLinks);
   $("#history-refresh").addEventListener("click",loadHistory);
+  $("#archive-refresh").addEventListener("click",loadArchive);
+  document.addEventListener("lv:pagechange",event=>{if(event.detail?.page==="archive")loadArchive();});
+  $("#archive-search").addEventListener("input",renderArchive);
   $("#analytics-refresh").addEventListener("click",loadAnalytics);
 
   $("#signout-button").addEventListener("click",async () => {
@@ -557,6 +624,8 @@
       currentLinks = [];
       renderLinks();
       renderHistory([]);
+      archivedLinks = [];
+      archiveList.replaceChildren();
       analyticsSummary.replaceChildren();
 
       setView(false);
@@ -634,6 +703,8 @@
         currentLinks = [];
         renderLinks();
         renderHistory([]);
+        archivedLinks = [];
+        archiveList.replaceChildren();
         analyticsSummary.replaceChildren();
 
         setView(false);
