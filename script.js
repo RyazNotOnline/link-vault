@@ -715,6 +715,7 @@ if (studioPreviewMode && window.parent !== window) {
     if (event.origin !== window.location.origin || event.source !== window.parent) return;
     const message = event.data;
     if (!message || message.type !== "LV_STUDIO_PREVIEW" || !message.settings || typeof message.settings !== "object") return;
+    try {
     const settings = message.settings;
     const allowed = (value, values, fallback) => values.includes(value) ? value : fallback;
     const brand = String(settings["brand-name"] || "linkvault").slice(0,32);
@@ -736,6 +737,10 @@ if (studioPreviewMode && window.parent !== window) {
     document.body.dataset.motion = settings.motion === false ? "none" : "aurora";
     document.body.dataset.studioPreview = "true";
     window.parent.postMessage({type:"LV_STUDIO_PREVIEW_APPLIED"}, window.location.origin);
+    } catch (error) {
+      console.error("Site Studio preview could not be applied.", error);
+      window.parent.postMessage({type:"LV_STUDIO_PREVIEW_ERROR"}, window.location.origin);
+    }
   });
   window.parent.postMessage({type:"LV_STUDIO_PREVIEW_READY"}, window.location.origin);
 }
