@@ -10,11 +10,16 @@
   const options = $("#command-options");
   let activePage = "overview";
 
-  function navigate(page) {
+  function navigate(page, options = {}) {
     if (!allowed.has(page)) return;
     const nav = $("[data-page=\"" + page + "\"]");
     if (nav?.disabled) return;
-    activePage = page === "add" ? "links" : page;
+    if (activePage === "add" && page !== "add" && window.LVAdminFormDirty?.() && !window.confirm("You have unsaved changes. Leave this workspace?")) return;
+    if (page === "add" && !options.preserveForm && window.LVAdminFormDirty?.()) {
+      if (!window.confirm("Discard your unsaved changes and start a new link?")) return;
+      window.LVAdminResetForm?.();
+    } else if (page === "add" && !options.preserveForm) window.LVAdminResetForm?.();
+    activePage = page;
     $$("[data-view]").forEach(view => view.classList.toggle("active", view.dataset.view === activePage));
     $$(".nav-item[data-page]").forEach(item => {
       const active = item.dataset.page === page || (page === "add" && item.dataset.page === "links");
@@ -25,14 +30,13 @@
     document.body.classList.remove("sidebar-open");
     $("#sidebar-toggle")?.setAttribute("aria-expanded","false");
     if (page === "add") {
-      const id = $("#link-id");
-      if (id && id.value) $("#cancel-edit")?.click();
       $("#link-title")?.focus({preventScroll:true});
       window.scrollTo({top:0,behavior:"smooth"});
     }
     if (command.open) command.close();
   }
 
+  window.LVAdminNavigate = navigate;
   $$("[data-page]").forEach(button => button.addEventListener("click", () => navigate(button.dataset.page)));
   $$("[data-page-link]").forEach(button => button.addEventListener("click", () => navigate(button.dataset.pageLink)));
   $$("[data-command-page]").forEach(button => button.addEventListener("click", () => navigate(button.dataset.commandPage)));
