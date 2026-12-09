@@ -49,6 +49,17 @@
     node.setAttribute("aria-label", names[tier] + " · " + tier + (tier === 1 ? " star" : " stars"));
   }
 
+  function applyRarityCardStyle(card, value) {
+    card.classList.remove("rarity-card-tier-4", "rarity-card-tier-5", "rarity-card-tier-6");
+    const tier = Number(value);
+    if (Number.isInteger(tier) && tier >= 4 && tier <= 6) {
+      card.classList.add("rarity-card-tier-" + tier);
+      card.dataset.rarityTier = String(tier);
+    } else {
+      delete card.dataset.rarityTier;
+    }
+  }
+
   function setView(isAdmin) {
     loginView.hidden = isAdmin;
     dashboardView.hidden = !isAdmin;
@@ -275,6 +286,8 @@
     $("#detail-preview-featured").hidden = !$("#link-featured").checked;
     renderRarity($("#preview-rating"), rating, "preview-rating");
     renderRarity($("#detail-preview-rating"), rating, "detail-preview-rating");
+    applyRarityCardStyle($("#public-preview-card"), rating);
+    applyRarityCardStyle($("#public-preview-detail"), rating);
   }
   function fillForm(link) {
     $("#link-id").value = link.id;
