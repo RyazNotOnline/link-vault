@@ -51,8 +51,8 @@
       </nav>
       <div class="sidebar-label system-label">SYSTEM</div>
       <nav class="primary-nav" aria-label="System navigation">
-        <button class="nav-item" type="button" data-page="appearance" disabled title="Planned for a later V4 phase"><span class="nav-icon">◐</span><span class="nav-label">Appearance</span><span class="nav-soon">LATER</span></button>
-        <button class="nav-item" type="button" data-page="settings" disabled title="Planned for a later V4 phase"><span class="nav-icon">⚙</span><span class="nav-label">Settings</span><span class="nav-soon">LATER</span></button>
+        <button class="nav-item" type="button" data-page="appearance"><span class="nav-icon">◐</span><span class="nav-label">Appearance</span></button>
+        <button class="nav-item" type="button" data-page="settings"><span class="nav-icon">⚙</span><span class="nav-label">Settings</span></button>
       </nav>
       <div class="sidebar-bottom">
         <a class="public-link" href="../" target="_blank" rel="noopener"><span>↗</span><span class="nav-label">View public site</span></a>
@@ -191,8 +191,68 @@
             <p class="archive-footnote muted">Restore and permanent-retention controls will be added after a dedicated, admin-verified database workflow is in place.</p>
           </section>
         </section>
-        <section class="page-view future-view" data-view="appearance"><div class="eyebrow">SYSTEM</div><h1>Appearance</h1><p class="muted">Admin-only theme and interface preferences are scheduled for a later V4 phase.</p></section>
-        <section class="page-view future-view" data-view="settings"><div class="eyebrow">SYSTEM</div><h1>Settings</h1><p class="muted">Account and application settings are scheduled for a later V4 phase.</p></section>
+        <section class="page-view" data-view="appearance">
+          <div class="page-heading"><div><div class="eyebrow">PERSONALIZE YOUR WORKSPACE</div><h1>Appearance</h1><p class="muted">Tune the admin interface. These preferences affect this browser only.</p></div><button class="button button-quiet" type="button" data-reset-preferences>Reset appearance</button></div>
+          <div class="settings-grid">
+            <section class="surface preference-panel">
+              <div class="surface-heading"><div><div class="eyebrow">COLOR MODE</div><h2>Interface theme</h2></div></div>
+              <p class="muted preference-description">Choose the workspace contrast that feels right.</p>
+              <div class="choice-row" role="group" aria-label="Interface theme">
+                <button class="choice-card theme-choice" type="button" data-theme-choice="dark" aria-pressed="true"><span class="theme-swatch theme-swatch-dark"></span><strong>Dark</strong><small>Deep, low-glare surfaces</small></button>
+                <button class="choice-card theme-choice" type="button" data-theme-choice="light" aria-pressed="false"><span class="theme-swatch theme-swatch-light"></span><strong>Light</strong><small>Bright, clear surfaces</small></button>
+                <button class="choice-card theme-choice" type="button" data-theme-choice="system" aria-pressed="false"><span class="theme-swatch theme-swatch-system"></span><strong>System</strong><small>Follow device setting</small></button>
+              </div>
+            </section>
+            <section class="surface preference-panel">
+              <div class="surface-heading"><div><div class="eyebrow">ACCENT</div><h2>Interface color</h2></div></div>
+              <p class="muted preference-description">Used for active states, focus rings, and primary accents. Link rarity colors stay independent.</p>
+              <div class="accent-options" role="group" aria-label="Accent color">
+                <button class="accent-choice" type="button" data-accent-choice="violet" aria-pressed="true"><i class="accent-dot accent-violet"></i><span>Violet</span></button>
+                <button class="accent-choice" type="button" data-accent-choice="blue" aria-pressed="false"><i class="accent-dot accent-blue"></i><span>Blue</span></button>
+                <button class="accent-choice" type="button" data-accent-choice="teal" aria-pressed="false"><i class="accent-dot accent-teal"></i><span>Teal</span></button>
+              </div>
+            </section>
+            <section class="surface preference-panel">
+              <div class="surface-heading"><div><div class="eyebrow">AMBIENCE</div><h2>Background atmosphere</h2></div></div>
+              <p class="muted preference-description">Control the subtle glow and grid behind the workspace.</p>
+              <label class="setting-row"><span><strong>Ambient background</strong><small>Soft color glow and fine grid texture</small></span><input id="ambient-toggle" type="checkbox" checked></label>
+              <label class="setting-field" for="ambient-strength"><span><strong>Intensity</strong><small>Keep effects restrained for smoother performance.</small></span><select id="ambient-strength"><option value="subtle">Subtle</option><option value="balanced">Balanced</option></select></label>
+            </section>
+            <section class="surface preference-panel">
+              <div class="surface-heading"><div><div class="eyebrow">MOTION</div><h2>Animation</h2></div></div>
+              <p class="muted preference-description">Respect your device's reduced-motion setting automatically.</p>
+              <label class="setting-row"><span><strong>Reduce interface motion</strong><small>Minimize transitions and animated effects.</small></span><input id="motion-toggle" type="checkbox"></label>
+              <p class="preference-footnote muted" id="motion-system-note">Your operating system's reduced-motion preference is also respected.</p>
+            </section>
+          </div>
+        </section>
+        <section class="page-view" data-view="settings">
+          <div class="page-heading"><div><div class="eyebrow">WORKSPACE PREFERENCES</div><h1>Settings</h1><p class="muted">Set how the admin dashboard opens and how information is arranged.</p></div><button class="button button-quiet" type="button" data-reset-preferences>Reset preferences</button></div>
+          <div class="settings-grid">
+            <section class="surface preference-panel">
+              <div class="surface-heading"><div><div class="eyebrow">STARTUP</div><h2>Default workspace</h2></div></div>
+              <p class="muted preference-description">Choose the first page shown after you sign in.</p>
+              <label class="setting-field" for="default-page"><span><strong>Open dashboard to</strong><small>You can still switch pages any time.</small></span><select id="default-page"><option value="overview">Overview</option><option value="links">Link Management</option><option value="history">History</option><option value="analytics">Analytics</option></select></label>
+            </section>
+            <section class="surface preference-panel">
+              <div class="surface-heading"><div><div class="eyebrow">DENSITY</div><h2>Dashboard spacing</h2></div></div>
+              <p class="muted preference-description">Adjust how much content fits on screen.</p>
+              <div class="density-options" role="group" aria-label="Dashboard density">
+                <button class="choice-card density-choice" type="button" data-density-choice="comfortable" aria-pressed="true"><strong>Comfortable</strong><small>More breathing room</small></button>
+                <button class="choice-card density-choice" type="button" data-density-choice="compact" aria-pressed="false"><strong>Compact</strong><small>Tighter rows and panels</small></button>
+              </div>
+            </section>
+            <section class="surface preference-panel settings-info-panel">
+              <div class="surface-heading"><div><div class="eyebrow">PRIVACY &amp; STORAGE</div><h2>How preferences work</h2></div></div>
+              <ul class="settings-facts"><li>Appearance and layout preferences are saved in this browser only.</li><li>They do not change public-site styling or collection data.</li><li>Clearing this browser's site data resets these preferences.</li><li>Account access and database permissions remain controlled by Supabase authentication and policies.</li></ul>
+            </section>
+            <section class="surface preference-panel settings-info-panel">
+              <div class="surface-heading"><div><div class="eyebrow">SAFETY</div><h2>Administrative actions</h2></div></div>
+              <p class="muted preference-description">Confirmation prompts for destructive actions and unsaved changes stay enabled. This prevents accidental changes to the collection.</p>
+              <p class="preference-footnote muted">No security keys, database permissions, or account credentials are stored in these interface settings.</p>
+            </section>
+          </div>
+        </section>
         <p id="dashboard-message" class="message global-message" role="status"></p>
       </div>
     </main>
@@ -207,6 +267,8 @@
       <button type="button" data-command-page="add">Add Link <kbd>A</kbd></button>
       <button type="button" data-command-page="history">History <kbd>H</kbd></button>
       <button type="button" data-command-page="analytics">Analytics <kbd>N</kbd></button>
+      <button type="button" data-command-page="appearance">Appearance <kbd>P</kbd></button>
+      <button type="button" data-command-page="settings">Settings <kbd>S</kbd></button>
     </div>
   </dialog>
 
