@@ -960,8 +960,8 @@ body[data-theme="light"] .detail-copy{background:rgba(35,28,60,.04);color:var(--
 /* V4 Phase 8 — animated star rarity system */
 .rarity-display{--rarity-rgb:164,174,194;position:relative;isolation:isolate;display:inline-flex;align-items:center;gap:5px;max-width:100%;white-space:nowrap;vertical-align:middle;border-radius:7px;color:rgb(var(--rarity-rgb));}
 .rarity-stars{position:relative;z-index:1;display:inline-flex;align-items:center;gap:1px;line-height:1}
-.rarity-star{display:inline-block;transform-origin:50% 55%;animation:rarityTwinkle 3.8s ease-in-out infinite;animation-delay:calc(var(--star-index,0)*.13s)}
-.rarity-star:nth-child(2){--star-index:1}.rarity-star:nth-child(3){--star-index:2}.rarity-star:nth-child(4){--star-index:3}.rarity-star:nth-child(5){--star-index:4}.rarity-star:nth-child(6){--star-index:5}
+.rarity-star{display:inline-block;transform-origin:50% 55%;animation:rarityTwinkle 3.8s ease-in-out infinite;animation-delay:0s}
+.rarity-star:nth-child(2){animation-delay:.13s}.rarity-star:nth-child(3){animation-delay:.26s}.rarity-star:nth-child(4){animation-delay:.39s}.rarity-star:nth-child(5){animation-delay:.52s}.rarity-star:nth-child(6){animation-delay:.65s}
 .rarity-name{position:relative;z-index:1;font:600 7px "DM Mono",monospace;letter-spacing:.08em;text-transform:uppercase;opacity:.86}
 .quality-rating{font-size:10px;letter-spacing:0}.quality-rating .rarity-star{font-size:11px}.quality-rating .rarity-name{font-size:6px}
 .detail-rating{width:max-content;max-width:100%;padding:7px 10px;border:1px solid rgba(var(--rarity-rgb),.26);border-radius:9px;font-size:13px;letter-spacing:0;background:rgba(var(--rarity-rgb),.07);box-shadow:0 0 18px rgba(var(--rarity-rgb),.08)}
