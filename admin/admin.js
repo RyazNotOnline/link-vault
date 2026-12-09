@@ -424,7 +424,9 @@
     } catch (error) {
       message(loginMessage, error?.message || "Sign-in failed. Please try again.", "error");
     } finally {
-      button.disabled = !client?.auth;
+      // Keep the control usable so an initialization problem can be retried
+      // and surfaced by the submit handler instead of trapping the user.
+      button.disabled = false;
     }
   });
 
@@ -566,21 +568,12 @@
     }
   });
 
-  async function ensureSupabaseLibrary() {
-    const sources = [
-      "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm",
-      "https://esm.sh/@supabase/supabase-js@2"
-    ];
-    for (const source of sources) {
-      try {
-        const library = await import(source);
-        if (typeof library.createClient === "function") return library;
-        console.warn("Supabase module loaded without createClient:", source);
-      } catch (error) {
-        console.warn("Supabase ESM source failed:", source, error);
-      }
-    }
-    return null;
+  function ensureSupabaseLibrary() {
+    // The SDK is served locally before this script. Auth must not depend on
+    // a runtime import from a third-party CDN, which can fail on mobile or
+    // restricted networks and leave sign-in unavailable.
+    const library = window.supabase;
+    return library && typeof library.createClient === "function" ? library : null;
   }
   async function start() {
     const loginButton = loginForm.querySelector('button[type="submit"]');
@@ -594,23 +587,34 @@
       $("#save-draft").title = "Disabled in staging to protect live data";
     }
     if (!window.LINKVAULT_SUPABASE_URL || !window.LINKVAULT_SUPABASE_KEY) {
+      loginButton.disabled = false;
       message(loginMessage,"Supabase configuration couldn't be loaded. Refresh the page or check the project settings.","error");
       return;
     }
-    const supabaseLibrary = await ensureSupabaseLibrary();
+    try {
+      await window.__supabaseReady;
+    } catch (error) {
+      loginButton.disabled = false;
+      message(loginMessage,"The local Supabase client failed to load: " + (error?.message || "Unexpected error"),"error");
+      return;
+    }
+    const supabaseLibrary = ensureSupabaseLibrary();
     if (!supabaseLibrary) {
-      message(loginMessage,"Supabase's sign-in module could not be loaded. Check your connection and try again.","error");
+      loginButton.disabled = false;
+      message(loginMessage,"The local Supabase client didn't initialize. Refresh the page and try again.","error");
       return;
     }
     try {
       client = supabaseLibrary.createClient(window.LINKVAULT_SUPABASE_URL,window.LINKVAULT_SUPABASE_KEY);
     } catch (error) {
       client = null;
+      loginButton.disabled = false;
       message(loginMessage,"Secure sign-in initialization failed: " + (error?.message || "Unexpected error"),"error");
       return;
     }
     if (!client?.auth) {
       client = null;
+      loginButton.disabled = false;
       message(loginMessage,"Authentication could not initialize. Refresh the page and try again.","error");
       return;
     }
@@ -645,7 +649,7 @@
     console.error("Link Vault editor preview initialization failed:", error);
   }
   start().catch(error => {
-    loginButton.disabled = true;
+    loginButton.disabled = false;
     message(loginMessage, "Admin initialization failed: " + (error?.message || "Unexpected error"), "error");
     console.error("Link Vault admin initialization failed:", error);
   });
