@@ -14,6 +14,7 @@
   <script defer src="../vendor/load-supabase.js?v=2.120.0"></script>
   <script defer src="./admin.js?v=phase3-local-supabase-2"></script>
   <script defer src="./v4-shell.js"></script>
+  <script defer src="./site-studio.js"></script>
 </head>
 <body>
   <div class="login-screen" id="login-view">
@@ -48,6 +49,7 @@
         <button class="nav-item" type="button" data-page="archive"><span class="nav-icon">▣</span><span class="nav-label">Archive</span><span class="nav-soon">LATER</span></button>
         <button class="nav-item" type="button" data-page="history"><span class="nav-icon">↺</span><span class="nav-label">History</span></button>
         <button class="nav-item" type="button" data-page="analytics"><span class="nav-icon">⌁</span><span class="nav-label">Analytics</span></button>
+        <button class="nav-item" type="button" data-page="studio"><span class="nav-icon">✧</span><span class="nav-label">Site Studio</span><span class="nav-soon">NEW</span></button>
       </nav>
       <div class="sidebar-label system-label">SYSTEM</div>
       <nav class="primary-nav" aria-label="System navigation">
@@ -191,6 +193,36 @@
             <p class="archive-footnote muted">Restore and permanent-retention controls will be added after a dedicated, admin-verified database workflow is in place.</p>
           </section>
         </section>
+
+        <section class="page-view" data-view="studio">
+          <div class="page-heading"><div><div class="eyebrow">PUBLIC EXPERIENCE</div><h1>Site Studio</h1><p class="muted">Shape the look and feel of the public collection. Changes stay in a local draft until a publishing workflow is connected.</p></div><span class="studio-draft-state" id="studio-draft-state">LOCAL DRAFT</span></div>
+          <div class="studio-layout">
+            <section class="surface studio-controls">
+              <div class="surface-heading"><div><div class="eyebrow">IDENTITY</div><h2>Branding</h2></div></div>
+              <label for="studio-brand-name">Site name</label><input id="studio-brand-name" maxlength="32" value="linkvault">
+              <label for="studio-tagline">Short introduction</label><input id="studio-tagline" maxlength="90" value="A collection worth keeping.">
+              <label for="studio-accent">Brand accent</label><select id="studio-accent"><option value="violet">Electric violet</option><option value="blue">Signal blue</option><option value="teal">Deep teal</option><option value="rose">Rose</option></select>
+              <div class="studio-section-divider"></div>
+              <div class="surface-heading"><div><div class="eyebrow">ATMOSPHERE</div><h2>Public appearance</h2></div></div>
+              <label for="studio-background">Background</label><select id="studio-background"><option value="aurora">Quiet aurora</option><option value="midnight">Midnight grid</option><option value="plain">Clean solid</option></select>
+              <label for="studio-card-style">Card treatment</label><select id="studio-card-style"><option value="glass">Layered glass</option><option value="solid">Solid panels</option><option value="minimal">Minimal outline</option></select>
+              <label for="studio-layout-mode">Collection layout</label><select id="studio-layout-mode"><option value="grid">Responsive grid</option><option value="list">Editorial list</option><option value="compact">Compact grid</option></select>
+              <label class="setting-row studio-toggle"><span><strong>Ambient motion</strong><small>Keep the public background gently animated.</small></span><input id="studio-motion" type="checkbox" checked></label>
+              <div class="studio-actions"><button class="button button-quiet" type="button" id="studio-reset">Reset draft</button><button class="button button-primary" type="button" id="studio-save">Save local draft</button></div>
+              <p class="muted studio-footnote">This milestone stores settings on this device only. It does not change the live public site or write to Supabase.</p>
+            </section>
+            <section class="surface studio-preview-panel">
+              <div class="surface-heading"><div><div class="eyebrow">LIVE PREVIEW</div><h2>Public collection</h2></div><span class="preview-live"><i></i> LOCAL</span></div>
+              <div class="studio-preview-wrap" id="studio-preview" data-background="aurora" data-card-style="glass" data-accent="violet">
+                <div class="studio-preview-top"><span class="studio-preview-logo">LV</span><span id="studio-preview-brand">linkvault</span><span class="studio-preview-menu">MENU</span></div>
+                <div class="studio-preview-hero"><span class="eyebrow">THE COLLECTION</span><h2 id="studio-preview-tagline">A collection worth keeping.</h2><p>Useful places, all in one place.</p><div class="studio-preview-search">⌕ <span>Find something…</span></div></div>
+                <div class="studio-preview-toolbar"><strong>Explore links</strong><span id="studio-preview-layout">GRID VIEW</span></div>
+                <div class="studio-preview-cards"><article><span class="studio-card-icon">A</span><strong>Achroma</strong><small>A clean place to explore.</small></article><article><span class="studio-card-icon">S</span><strong>Study tools</strong><small>Resources for your next class.</small></article><article><span class="studio-card-icon">R</span><strong>Reference</strong><small>Quick access to useful info.</small></article></div>
+              </div>
+              <p class="preview-note"><span>✦</span><span>Preview updates as you edit. This is a visual mockup, not a live copy of the public site yet.</span></p>
+            </section>
+          </div>
+        </section>
         <section class="page-view" data-view="appearance">
           <div class="page-heading"><div><div class="eyebrow">PERSONALIZE YOUR WORKSPACE</div><h1>Appearance</h1><p class="muted">Tune the admin interface. These preferences affect this browser only.</p></div><button class="button button-quiet" type="button" data-reset-preferences>Reset appearance</button></div>
           <div class="settings-grid">
@@ -267,6 +299,7 @@
       <button type="button" data-command-page="add">Add Link <kbd>A</kbd></button>
       <button type="button" data-command-page="history">History <kbd>H</kbd></button>
       <button type="button" data-command-page="analytics">Analytics <kbd>N</kbd></button>
+      <button type="button" data-command-page="studio">Site Studio <kbd>V</kbd></button>
       <button type="button" data-command-page="appearance">Appearance <kbd>P</kbd></button>
       <button type="button" data-command-page="settings">Settings <kbd>S</kbd></button>
     </div>
