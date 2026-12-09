@@ -155,8 +155,8 @@
   if (stats && average) {
     const updateAverage = () => {
       const links = $$(".link-row",stats);
-      const values = links.map(row => Number(row.dataset.rating)).filter(n => Number.isFinite(n) && n >= 1 && n <= 5);
-      average.textContent = values.length ? (values.reduce((a,b)=>a+b,0)/values.length).toFixed(1) + " / 5" : "—";
+      const values = links.map(row => Number(row.dataset.rating)).filter(n => Number.isFinite(n) && n >= 1 && n <= 6);
+      average.textContent = values.length ? (values.reduce((a,b)=>a+b,0)/values.length).toFixed(1) + " / 6" : "—";
     };
     new MutationObserver(updateAverage).observe(stats,{childList:true,subtree:true,attributes:true});
     updateAverage();
