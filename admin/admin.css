@@ -248,3 +248,6 @@ body.lv-reduce-motion .rarity-display::before,body.lv-reduce-motion .rarity-disp
   .studio-draft-actions-secondary{display:grid;grid-template-columns:1fr 1fr}
   .studio-actions>.button{width:100%}
 }
+
+/* V5 Phase 5 publishing controls */
+.studio-publish-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}#studio-publish{min-width:190px}#studio-discard:disabled,#studio-undo-publish:disabled{opacity:.45;cursor:not-allowed}@media(max-width:760px){.studio-publish-actions{display:grid;grid-template-columns:1fr;width:100%}.studio-publish-actions .button{width:100%}}
