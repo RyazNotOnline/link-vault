@@ -403,57 +403,31 @@
     }
   }
   async function loadAnalytics() {
+    const period = $("#analytics-period")?.value || "30";
+    const days = period === "all" ? null : Number(period);
     try {
-      const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().slice(0,10);
-      const {data,error} = await client.from("link_click_analytics")
-        .select("link_id,link_title,click_date,clicks")
-        .gte("click_date", since)
-        .order("click_date",{ascending:false})
-        .limit(1000);
-      if (error) throw error;
-      const totals = new Map();
-      let totalClicks = 0;
-      for (const row of data || []) {
-        const current = totals.get(row.link_id) || {title:row.link_title || "Untitled link", clicks:0};
-        current.clicks += Number(row.clicks) || 0;
-        totals.set(row.link_id,current);
-        totalClicks += Number(row.clicks) || 0;
-      }
+      const query = client.from("link_click_analytics").select("link_id,link_title,click_date,clicks").order("click_date",{ascending:true}).limit(5000);
+      if (days) { const since = new Date(Date.now() - days * 86400000).toISOString().slice(0,10); query.gte("click_date",since); }
+      const {data,error} = await query; if (error) throw error;
+      const rows=data||[], totals=new Map(), daily=new Map(); let totalClicks=0;
+      for (const item of rows) { const clicks=Number(item.clicks)||0; const current=totals.get(item.link_id)||{title:item.link_title||"Untitled link",clicks:0}; current.clicks+=clicks; totals.set(item.link_id,current); daily.set(item.click_date,(daily.get(item.click_date)||0)+clicks); totalClicks+=clicks; }
       analyticsSummary.replaceChildren();
-      const total = document.createElement("p");
-      total.className = "analytics-total";
-      total.textContent = totalClicks.toLocaleString() + " opens in the last 30 days";
-      analyticsSummary.append(total);
-      const ranked = [...totals.values()].sort((x,y)=>y.clicks-x.clicks).slice(0,10);
-      if (!ranked.length) {
-        const empty = document.createElement("p");
-        empty.className = "muted";
-        empty.textContent = "No link opens recorded yet. Counts will appear here as visitors open links.";
-        analyticsSummary.append(empty);
-      } else {
-        const list = document.createElement("div");
-        list.className = "analytics-list";
-        ranked.forEach(item => {
-          const row = document.createElement("div");
-          row.className = "analytics-row";
-          const title = document.createElement("strong");
-          title.textContent = item.title;
-          const count = document.createElement("span");
-          count.textContent = item.clicks.toLocaleString();
-          row.append(title,count);
-          list.append(row);
-        });
-        analyticsSummary.append(list);
-      }
+      const metrics=document.createElement("div"); metrics.className="analytics-metrics";
+      [["TOTAL OPENS",totalClicks.toLocaleString()],["LINKS OPENED",String(totals.size)],["DAYS WITH ACTIVITY",String(daily.size)]].forEach(([label,value])=>{const card=document.createElement("article");card.className="analytics-metric";const small=document.createElement("small");small.textContent=label;const strong=document.createElement("strong");strong.textContent=value;card.append(small,strong);metrics.append(card);});
+      analyticsSummary.append(metrics);
+      const section=document.createElement("div");section.className="analytics-section-heading";const title=document.createElement("h2");title.textContent="Daily activity";const meta=document.createElement("span");meta.textContent=period==="all"?"All available history":"Last "+period+" days";section.append(title,meta);analyticsSummary.append(section);
+      const trend=document.createElement("div");trend.className="analytics-trend";const span=days||30;const dates=[];
+      for(let offset=span-1;offset>=0;offset--){const date=new Date();date.setHours(0,0,0,0);date.setDate(date.getDate()-offset);const key=date.toISOString().slice(0,10);dates.push([key,daily.get(key)||0]);}
+      const max=Math.max(1,...dates.map(pair=>pair[1]));
+      dates.forEach(([date,value],index)=>{const item=document.createElement("div");item.className="analytics-day";const bar=document.createElement("div");bar.className="analytics-bar-wrap";const fill=document.createElement("span");fill.className="analytics-bar";fill.style.height=Math.max(value?4:1,Math.round(value/max*100))+"%";fill.title=date+": "+value.toLocaleString()+" opens";bar.append(fill);item.append(bar);if(index%Math.max(1,Math.ceil(dates.length/7))===0||index===dates.length-1){const label=document.createElement("small");label.textContent=date.slice(5);item.append(label);}trend.append(item);});
+      if(!totalClicks){const empty=document.createElement("p");empty.className="muted analytics-empty";empty.textContent="No link opens recorded in this period yet. Activity will appear as visitors open links.";trend.replaceChildren(empty);}
+      analyticsSummary.append(trend);
+      const topSection=document.createElement("div");topSection.className="analytics-section-heading";const topTitle=document.createElement("h2");topTitle.textContent="Most opened links";const topMeta=document.createElement("span");topMeta.textContent="Top 10";topSection.append(topTitle,topMeta);analyticsSummary.append(topSection);
+      const ranked=[...totals.values()].sort((a,b)=>b.clicks-a.clicks).slice(0,10);
+      if(!ranked.length){const empty=document.createElement("p");empty.className="muted";empty.textContent="No link opens recorded yet.";analyticsSummary.append(empty);}else{const list=document.createElement("div");list.className="analytics-list";ranked.forEach((item,index)=>{const row=document.createElement("div");row.className="analytics-row";const name=document.createElement("strong");name.textContent=(index+1)+". "+item.title;const count=document.createElement("span");count.textContent=item.clicks.toLocaleString();row.append(name,count);list.append(row);});analyticsSummary.append(list);}
+      if(period==="all"&&rows.length>=5000){const note=document.createElement("p");note.className="muted analytics-limit-note";note.textContent="Showing the latest 5,000 daily records. Narrow the date range for a complete recent-period view.";analyticsSummary.append(note);}
       return true;
-    } catch (error) {
-      analyticsSummary.replaceChildren();
-      const warning = document.createElement("p");
-      warning.className = "message error";
-      warning.textContent = "Analytics couldn't load: " + (error?.message || "Apply the click-analytics database migration, then refresh.");
-      analyticsSummary.append(warning);
-      return false;
-    }
+    } catch(error) { analyticsSummary.replaceChildren();const warning=document.createElement("p");warning.className="message error";warning.textContent="Analytics couldn\u2019t load: "+(error?.message||"Check click-analytics table access, then refresh.");analyticsSummary.append(warning);return false; }
   }
   async function loadLinks() {
     message($("#dashboard-message"), "Refreshing collection…");
@@ -654,6 +628,7 @@
   document.addEventListener("lv:pagechange",event=>{if(event.detail?.page==="archive")loadArchive();});
   $("#archive-search").addEventListener("input",renderArchive);
   $("#analytics-refresh").addEventListener("click",loadAnalytics);
+  $("#analytics-period").addEventListener("change",loadAnalytics);
 
   $("#signout-button").addEventListener("click",async () => {
     const button = $("#signout-button");
