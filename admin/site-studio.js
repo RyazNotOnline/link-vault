@@ -21,8 +21,34 @@
  discard.addEventListener("click",()=>{if(published&&confirm("Discard current edits and load the published version?"))fill(published)});
  async function connect(){await window.__supabaseReady;if(!window.supabase?.createClient)throw Error("Supabase client unavailable");client=window.supabase.createClient(window.LINKVAULT_SUPABASE_URL,window.LINKVAULT_SUPABASE_KEY);const s=await client.auth.getSession();if(s.error)throw s.error;session=s.data?.session;if(!session)throw Error("Sign in to publish Site Studio settings.");const a=await client.rpc("is_admin");if(a.error)throw a.error;if(a.data!==true)throw Error("This account is not authorized to publish settings.")}
  async function loadPublished(){await connect();const r=await client.from("site_settings").select("published_settings,previous_settings,updated_at").eq("id",true).maybeSingle();if(r.error)throw r.error;published=normalize(r.data?.published_settings||defaults);previous=r.data?.previous_settings?normalize(r.data.previous_settings):null;undo.disabled=!previous;fill(published);draftStatus.textContent=r.data?.updated_at?"PUBLISHED · "+new Date(r.data.updated_at).toLocaleString():"DEFAULTS · NOT PUBLISHED"}
- publish.addEventListener("click",async()=>{if(!confirm("Publish these settings to the public Link Vault? Visitors will see the changes immediately."))return;publish.disabled=true;statusMessage="PUBLISHING…";draftStatus.textContent=statusMessage;try{if(!client||!session)await connect();const next=collect(),r=await client.from("site_settings").upsert({id:true,published_settings:next,previous_settings:published||defaults,updated_at:new Date().toISOString(),updated_by:session.user.id},{onConflict:"id"});if(r.error)throw r.error;previous=published?clone(published):null;published=clone(next);undo.disabled=!previous;try{localStorage.removeItem(storageKey)}catch{}restore.disabled=true;statusMessage="PUBLISHED SUCCESSFULLY";draftStatus.textContent=statusMessage;dirty()}catch(e){statusMessage="PUBLISH FAILED";draftStatus.textContent=statusMessage;alert("Publish failed: "+(e.message||"Unexpected error"))}finally{publish.disabled=false}});
- undo.addEventListener("click",async()=>{if(!previous||!confirm("Restore the previous published version? This changes the public site immediately."))return;undo.disabled=true;try{if(!client||!session)await connect();const current=clone(published||defaults),target=clone(previous),r=await client.from("site_settings").update({published_settings:target,previous_settings:current,updated_at:new Date().toISOString(),updated_by:session.user.id}).eq("id",true);if(r.error)throw r.error;published=target;previous=current;fill(published);undo.disabled=false;statusMessage="PREVIOUS VERSION RESTORED";draftStatus.textContent=statusMessage}catch(e){undo.disabled=false;statusMessage="ROLLBACK FAILED";draftStatus.textContent=statusMessage;alert("Rollback failed: "+(e.message||"Unexpected error"))}});
+ publish.addEventListener("click",async()=>{
+  if(!confirm("Publish these settings to the public Link Vault? Visitors will see the changes immediately."))return;
+  publish.disabled=true;undo.disabled=true;statusMessage="PUBLISHING…";draftStatus.textContent=statusMessage;
+  try{
+   if(!client||!session)await connect();
+   const next=collect();
+   const r=await client.from("site_settings").upsert({id:true,published_settings:next,previous_settings:published||defaults,updated_at:new Date().toISOString(),updated_by:session.user.id},{onConflict:"id"}).select("id").single();
+   if(r.error)throw r.error;
+   if(!r.data?.id)throw Error("The publish could not be verified. No success was reported.");
+   previous=clone(published||defaults);published=clone(next);
+   try{localStorage.removeItem(storageKey)}catch{}
+   restore.disabled=true;statusMessage="PUBLISHED SUCCESSFULLY";draftStatus.textContent=statusMessage;dirty();
+  }catch(e){statusMessage="PUBLISH FAILED";draftStatus.textContent=statusMessage;alert("Publish failed: "+(e.message||"Unexpected error"))}
+  finally{publish.disabled=false;undo.disabled=!previous;dirty()}
+ });
+ undo.addEventListener("click",async()=>{
+  if(!previous||!confirm("Restore the previous published version? This changes the public site immediately."))return;
+  undo.disabled=true;publish.disabled=true;statusMessage="RESTORING PREVIOUS VERSION…";draftStatus.textContent=statusMessage;
+  try{
+   if(!client||!session)await connect();
+   const target=clone(previous);
+   const r=await client.from("site_settings").update({published_settings:target,previous_settings:null,updated_at:new Date().toISOString(),updated_by:session.user.id}).eq("id",true).select("id").single();
+   if(r.error)throw r.error;
+   if(!r.data?.id)throw Error("The rollback could not be verified.");
+   published=target;previous=null;fill(published);statusMessage="PREVIOUS VERSION RESTORED";draftStatus.textContent=statusMessage;
+  }catch(e){undo.disabled=false;statusMessage="ROLLBACK FAILED";draftStatus.textContent=statusMessage;alert("Rollback failed: "+(e.message||"Unexpected error"))}
+  finally{publish.disabled=false;undo.disabled=!previous;dirty()}
+ });
  const local=readLocal();fill(local||defaults);restore.disabled=!local;draftStatus.textContent=local?"LOCAL DRAFT READY":"CONNECTING TO PUBLISHED SITE…";
  loadPublished().then(()=>{if(local){fill(local);draftStatus.textContent="LOCAL DRAFT · NOT PUBLISHED"}}).catch(e=>{publish.disabled=true;undo.disabled=true;draftStatus.textContent="PUBLISHING NOT READY";publish.title=e.message||"Publishing unavailable";console.warn("Site Studio publish initialization failed.",e)});
 })();
