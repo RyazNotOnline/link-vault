@@ -955,3 +955,117 @@ body[data-theme="light"] .detail-copy{background:rgba(35,28,60,.04);color:var(--
  @keyframes detailSheet{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
 }
 @media(prefers-reduced-motion:reduce){.detail-backdrop,.link-detail-panel{animation:none!important}.detail-open{transition:none!important}}
+
+
+/* V4 Phase 8 — animated star rarity system */
+.rarity-display{--rarity-rgb:164,174,194;position:relative;isolation:isolate;display:inline-flex;align-items:center;gap:5px;max-width:100%;white-space:nowrap;vertical-align:middle;border-radius:7px;color:rgb(var(--rarity-rgb));}
+.rarity-stars{position:relative;z-index:1;display:inline-flex;align-items:center;gap:1px;line-height:1}
+.rarity-star{display:inline-block;transform-origin:50% 55%;animation:rarityTwinkle 3.8s ease-in-out infinite;animation-delay:0s}
+.rarity-star:nth-child(2){animation-delay:.13s}.rarity-star:nth-child(3){animation-delay:.26s}.rarity-star:nth-child(4){animation-delay:.39s}.rarity-star:nth-child(5){animation-delay:.52s}.rarity-star:nth-child(6){animation-delay:.65s}
+.rarity-name{position:relative;z-index:1;font:600 7px "DM Mono",monospace;letter-spacing:.08em;text-transform:uppercase;opacity:.86}
+.quality-rating{font-size:10px;letter-spacing:0}.quality-rating .rarity-star{font-size:11px}.quality-rating .rarity-name{font-size:6px}
+.detail-rating{width:max-content;max-width:100%;padding:7px 10px;border:1px solid rgba(var(--rarity-rgb),.26);border-radius:9px;font-size:13px;letter-spacing:0;background:rgba(var(--rarity-rgb),.07);box-shadow:0 0 18px rgba(var(--rarity-rgb),.08)}
+.detail-rating .rarity-name{font-size:8px}
+.archive-rating{margin-top:7px}
+.rarity-tier-1{--rarity-rgb:164,174,194;color:#b8c1d0}
+.rarity-tier-1 .rarity-star{animation-duration:5.5s}
+.rarity-tier-2{--rarity-rgb:75,157,255;color:#75b5ff;text-shadow:0 0 8px rgba(75,157,255,.28)}
+.rarity-tier-2 .rarity-star{animation-name:rarityGlint;animation-duration:3.2s}
+.rarity-tier-3{--rarity-rgb:171,112,255;color:#c39aff;text-shadow:0 0 10px rgba(151,92,255,.34)}
+.rarity-tier-3 .rarity-star{animation-name:rarityPulse;animation-duration:2.8s}
+.rarity-tier-4{--rarity-rgb:245,190,76;color:#ffe09a;text-shadow:0 0 7px rgba(255,190,72,.42),0 0 17px rgba(255,167,46,.2)}
+.rarity-tier-4::before,.rarity-tier-5::before,.rarity-tier-6::before{content:"";position:absolute;z-index:0;inset:-5px -7px;border-radius:9px;pointer-events:none;opacity:.65;background:linear-gradient(105deg,transparent 12%,rgba(255,255,255,.04) 34%,rgba(255,255,255,.42) 49%,rgba(255,255,255,.04) 62%,transparent 84%);background-size:220% 100%;animation:raritySweep 3.2s ease-in-out infinite}
+.rarity-tier-4 .rarity-star{animation-name:rarityRadiance;animation-duration:2.2s}
+.rarity-tier-5{--rarity-rgb:246,113,194;color:#ffc4ed;text-shadow:0 0 8px rgba(255,110,200,.52),0 0 20px rgba(203,85,255,.34)}
+.rarity-tier-5::before{inset:-7px -10px;opacity:.82;background:linear-gradient(115deg,transparent 8%,rgba(255,127,210,.06) 28%,rgba(255,223,249,.55) 49%,rgba(176,110,255,.14) 61%,transparent 86%);background-size:240% 100%;animation-duration:2.5s}
+.rarity-tier-5::after,.rarity-tier-6::after{content:"";position:absolute;z-index:0;inset:-7px -9px;border-radius:12px;pointer-events:none;border:1px solid rgba(var(--rarity-rgb),.24);box-shadow:0 0 15px rgba(var(--rarity-rgb),.2),inset 0 0 12px rgba(var(--rarity-rgb),.07);animation:rarityHalo 2.8s ease-in-out infinite}
+.rarity-tier-5 .rarity-star{animation-name:rarityMythic;animation-duration:1.9s}
+.rarity-tier-6{--rarity-rgb:244,55,76;color:#ff8794;text-shadow:0 0 7px rgba(255,45,70,.72),0 0 17px rgba(205,22,52,.56),0 0 30px rgba(130,8,28,.35);background:linear-gradient(100deg,rgba(36,5,13,.92),rgba(12,7,14,.96));border:1px solid rgba(255,70,87,.48);padding:4px 8px;box-shadow:0 0 12px rgba(255,36,60,.22),inset 0 0 13px rgba(255,28,54,.13)}
+.rarity-tier-6::before{inset:-5px -8px;opacity:.95;background:linear-gradient(110deg,transparent 4%,rgba(255,33,62,.08) 22%,rgba(255,174,184,.75) 48%,rgba(255,28,58,.2) 59%,transparent 84%);background-size:260% 100%;animation-duration:1.8s}
+.rarity-tier-6::after{inset:-7px -10px;border-color:rgba(255,57,75,.55);box-shadow:0 0 18px rgba(255,30,55,.35),0 0 35px rgba(150,5,30,.2),inset 0 0 14px rgba(255,40,65,.12);animation-duration:1.65s}
+.rarity-tier-6 .rarity-star{animation-name:raritySecret;animation-duration:1.35s}
+.rarity-tier-6 .rarity-name{color:#ffb1b8;text-shadow:0 0 10px rgba(255,48,70,.55)}
+@keyframes rarityTwinkle{0%,84%,100%{opacity:.84;transform:scale(1)}90%{opacity:1;transform:scale(1.13)}}
+@keyframes rarityGlint{0%,75%,100%{opacity:.8;transform:translateY(0) scale(1)}84%{opacity:1;transform:translateY(-1px) scale(1.17)}}
+@keyframes rarityPulse{0%,100%{transform:scale(1);opacity:.86}50%{transform:scale(1.12);opacity:1}}
+@keyframes rarityRadiance{0%,100%{transform:translateY(0) scale(1);filter:brightness(1)}50%{transform:translateY(-1px) scale(1.16);filter:brightness(1.35)}}
+@keyframes rarityMythic{0%,100%{transform:scale(1) rotate(0);filter:brightness(1)}45%{transform:scale(1.2) rotate(-5deg);filter:brightness(1.45)}70%{transform:scale(1.06) rotate(3deg)}}
+@keyframes raritySecret{0%,100%{transform:scale(1) rotate(0);filter:brightness(1)}35%{transform:scale(1.24) rotate(-7deg);filter:brightness(1.65)}62%{transform:scale(1.08) rotate(5deg);filter:brightness(1.2)}}
+@keyframes raritySweep{0%,100%{background-position:130% 0;opacity:.28}50%{background-position:-40% 0;opacity:.95}}
+@keyframes rarityHalo{0%,100%{transform:scale(.97);opacity:.48}50%{transform:scale(1.07);opacity:1}}
+.link-card:hover .rarity-tier-5::after,.link-card:hover .rarity-tier-6::after{opacity:1;transform:scale(1.1)}
+@media(prefers-reduced-motion:reduce){.rarity-display::before,.rarity-display::after,.rarity-star{animation:none!important;transition:none!important}.rarity-tier-4,.rarity-tier-5,.rarity-tier-6{text-shadow:none}}
+body[data-motion="none"] .rarity-display::before,body[data-motion="none"] .rarity-display::after,body[data-motion="none"] .rarity-star{animation:none!important}
+
+
+/* V4 Phase 8.1 — higher rarity transforms the whole card, not just its stars */
+.link-card.rarity-card-tier-4{
+  border-color:rgba(245,190,76,.38);
+  background:linear-gradient(145deg,rgba(49,37,17,.88),rgba(20,20,27,.96) 58%,rgba(18,17,24,.98));
+  box-shadow:0 12px 36px rgba(0,0,0,.2),0 0 24px rgba(245,190,76,.09),inset 0 1px rgba(255,226,157,.09);
+}
+.link-card.rarity-card-tier-4:before{
+  opacity:.9;
+  background:radial-gradient(ellipse at 5% 0,rgba(245,190,76,.2),transparent 55%),linear-gradient(115deg,rgba(245,190,76,.045),transparent 52%);
+}
+.link-card.rarity-card-tier-4:after{
+  opacity:.6;
+  background:linear-gradient(110deg,transparent 20%,rgba(255,224,154,.14) 48%,transparent 72%);
+  transform:translateX(-115%) rotate(24deg);
+}
+.link-card.rarity-card-tier-4:hover:after{transform:translateX(115%) rotate(24deg);opacity:1}
+.link-card.rarity-card-tier-5{
+  border-color:rgba(246,113,194,.48);
+  background:linear-gradient(145deg,rgba(48,22,53,.94),rgba(24,18,38,.97) 54%,rgba(16,18,30,.98));
+  box-shadow:0 15px 42px rgba(0,0,0,.25),0 0 30px rgba(219,91,210,.14),inset 0 1px rgba(255,213,248,.12);
+}
+.link-card.rarity-card-tier-5:before{
+  opacity:1;
+  background:radial-gradient(ellipse at 0 0,rgba(255,130,207,.24),transparent 56%),radial-gradient(ellipse at 100% 100%,rgba(135,91,255,.16),transparent 58%),linear-gradient(125deg,rgba(255,255,255,.035),transparent 48%);
+}
+.link-card.rarity-card-tier-5:after{
+  opacity:.72;
+  background:linear-gradient(110deg,transparent 8%,rgba(255,166,226,.02) 32%,rgba(255,226,250,.25) 50%,rgba(176,130,255,.07) 62%,transparent 86%);
+  transform:translateX(-120%) rotate(24deg);
+}
+.link-card.rarity-card-tier-5:hover:after{transform:translateX(120%) rotate(24deg);opacity:1}
+.link-card.rarity-card-tier-6{
+  border-color:rgba(255,58,78,.68);
+  background:linear-gradient(145deg,rgba(49,7,17,.98),rgba(20,8,17,.99) 48%,rgba(10,10,17,.99));
+  box-shadow:0 18px 48px rgba(0,0,0,.34),0 0 28px rgba(255,34,58,.2),0 0 64px rgba(155,5,35,.12),inset 0 1px rgba(255,157,169,.16),inset 0 0 32px rgba(255,24,52,.07);
+}
+.link-card.rarity-card-tier-6:before{
+  opacity:1;
+  background:radial-gradient(ellipse at 0 0,rgba(255,38,65,.3),transparent 52%),radial-gradient(ellipse at 100% 100%,rgba(135,5,34,.23),transparent 58%),linear-gradient(125deg,rgba(255,255,255,.045),transparent 48%);
+}
+.link-card.rarity-card-tier-6:after{
+  opacity:.9;
+  background:linear-gradient(110deg,transparent 5%,rgba(255,38,63,.04) 27%,rgba(255,177,186,.3) 49%,rgba(255,34,60,.12) 62%,transparent 86%);
+  transform:translateX(-125%) rotate(24deg);
+}
+.link-card.rarity-card-tier-6:hover:after{transform:translateX(125%) rotate(24deg);opacity:1}
+.link-card.rarity-card-tier-4 .card-icon{border-color:rgba(245,190,76,.35);background:linear-gradient(145deg,rgba(245,190,76,.24),rgba(245,190,76,.07));color:#ffe09a}
+.link-card.rarity-card-tier-5 .card-icon{border-color:rgba(246,113,194,.4);background:linear-gradient(145deg,rgba(246,113,194,.25),rgba(151,92,255,.1));color:#ffc4ed}
+.link-card.rarity-card-tier-6 .card-icon{border-color:rgba(255,70,87,.55);background:linear-gradient(145deg,rgba(255,38,65,.3),rgba(80,5,25,.22));color:#ff9aa5;box-shadow:0 0 22px rgba(255,38,65,.16)}
+.link-card.rarity-card-tier-4 .card-title{color:#fff1c9}
+.link-card.rarity-card-tier-5 .card-title{color:#ffe1f5}
+.link-card.rarity-card-tier-6 .card-title{color:#ffd9de;text-shadow:0 0 18px rgba(255,45,70,.22)}
+.public-preview-card.rarity-card-tier-4,.public-preview-detail.rarity-card-tier-4{
+  border-color:rgba(245,190,76,.48);
+  background:radial-gradient(ellipse at 0 0,rgba(245,190,76,.2),transparent 58%),linear-gradient(145deg,rgba(49,37,17,.97),rgba(20,20,27,.99));
+  box-shadow:0 18px 45px rgba(0,0,0,.28),0 0 30px rgba(245,190,76,.12),inset 0 1px rgba(255,226,157,.1);
+}
+.public-preview-card.rarity-card-tier-5,.public-preview-detail.rarity-card-tier-5{
+  border-color:rgba(246,113,194,.58);
+  background:radial-gradient(ellipse at 0 0,rgba(255,130,207,.25),transparent 58%),radial-gradient(ellipse at 100% 100%,rgba(135,91,255,.17),transparent 60%),linear-gradient(145deg,rgba(48,22,53,.98),rgba(16,18,30,.99));
+  box-shadow:0 18px 48px rgba(0,0,0,.3),0 0 34px rgba(219,91,210,.17),inset 0 1px rgba(255,213,248,.13);
+}
+.public-preview-card.rarity-card-tier-6,.public-preview-detail.rarity-card-tier-6{
+  border-color:rgba(255,58,78,.72);
+  background:radial-gradient(ellipse at 0 0,rgba(255,38,65,.3),transparent 55%),radial-gradient(ellipse at 100% 100%,rgba(135,5,34,.22),transparent 58%),linear-gradient(145deg,rgba(49,7,17,.99),rgba(10,10,17,.99));
+  box-shadow:0 18px 52px rgba(0,0,0,.38),0 0 36px rgba(255,34,58,.24),0 0 72px rgba(155,5,35,.14),inset 0 1px rgba(255,157,169,.17),inset 0 0 34px rgba(255,24,52,.1);
+}
+@media(prefers-reduced-motion:reduce){
+  .link-card.rarity-card-tier-4:after,.link-card.rarity-card-tier-5:after,.link-card.rarity-card-tier-6:after{transform:none!important}
+}
+body[data-motion="none"] .link-card.rarity-card-tier-4:after,body[data-motion="none"] .link-card.rarity-card-tier-5:after,body[data-motion="none"] .link-card.rarity-card-tier-6:after{transform:none!important}

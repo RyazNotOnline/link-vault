@@ -23,6 +23,43 @@
     node.textContent = text;
     node.className = "message" + (type ? " " + type : "");
   }
+  function renderRarity(node, value, baseClass) {
+    const tier = Number(value);
+    const names = {1:"Common",2:"Rare",3:"Epic",4:"Legendary",5:"Mythic",6:"Secret"};
+    node.replaceChildren();
+    node.className = baseClass;
+    if (!Number.isInteger(tier) || tier < 1 || tier > 6) {
+      node.hidden = true;
+      node.removeAttribute("data-tier");
+      node.removeAttribute("aria-label");
+      return;
+    }
+    node.hidden = false;
+    node.classList.add("rarity-display", "rarity-tier-" + tier);
+    node.dataset.tier = String(tier);
+    const stars = document.createElement("span");
+    stars.className = "rarity-stars";
+    for (let i = 0; i < tier; i++) {
+      const star = document.createElement("span");
+      star.className = "rarity-star";
+      star.textContent = "★";
+      stars.append(star);
+    }
+    node.append(stars);
+    node.setAttribute("aria-label", names[tier] + " · " + tier + (tier === 1 ? " star" : " stars"));
+  }
+
+  function applyRarityCardStyle(card, value) {
+    card.classList.remove("rarity-card-tier-4", "rarity-card-tier-5", "rarity-card-tier-6");
+    const tier = Number(value);
+    if (Number.isInteger(tier) && tier >= 4 && tier <= 6) {
+      card.classList.add("rarity-card-tier-" + tier);
+      card.dataset.rarityTier = String(tier);
+    } else {
+      delete card.dataset.rarityTier;
+    }
+  }
+
   function setView(isAdmin) {
     loginView.hidden = isAdmin;
     dashboardView.hidden = !isAdmin;
@@ -139,8 +176,12 @@
       status.className = "status" + (link.is_active ? "" : " hidden");
       status.textContent = link.is_active ? "Published" : "Hidden";
       const rating = document.createElement("span");
-      rating.className = "link-rating";
-      rating.textContent = link.rating == null ? "Unrated" : "★".repeat(Math.max(0,Math.min(5,Number(link.rating)))) + " · " + link.rating + "/5";
+      if (link.rating == null) {
+        rating.className = "link-rating";
+        rating.textContent = "Unrated";
+      } else {
+        renderRarity(rating, link.rating, "link-rating");
+      }
       meta.append(title,url,description,status,rating);
       const actions = document.createElement("div");
       actions.className = "row-actions";
@@ -243,11 +284,10 @@
     $("#detail-preview-domain").textContent = fullUrl;
     $("#preview-featured").hidden = !$("#link-featured").checked;
     $("#detail-preview-featured").hidden = !$("#link-featured").checked;
-    const stars = rating ? "★".repeat(Number(rating)) + "☆".repeat(5-Number(rating)) : "";
-    $("#preview-rating").hidden = !rating;
-    $("#preview-rating").textContent = stars;
-    $("#detail-preview-rating").hidden = !rating;
-    $("#detail-preview-rating").textContent = rating ? stars + "  " + rating + " / 5" : "";
+    renderRarity($("#preview-rating"), rating, "preview-rating");
+    renderRarity($("#detail-preview-rating"), rating, "detail-preview-rating");
+    applyRarityCardStyle($("#public-preview-card"), rating);
+    applyRarityCardStyle($("#public-preview-detail"), rating);
   }
   function fillForm(link) {
     $("#link-id").value = link.id;

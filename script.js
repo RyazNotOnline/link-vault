@@ -218,6 +218,43 @@ function recordLinkOpen(link) {
     });
   }
 }
+function renderRarity(node, value, baseClass) {
+  const tier = Number(value);
+  const names = {1:"Common",2:"Rare",3:"Epic",4:"Legendary",5:"Mythic",6:"Secret"};
+  node.replaceChildren();
+  node.className = baseClass;
+  if (!Number.isInteger(tier) || tier < 1 || tier > 6) {
+    node.hidden = true;
+    node.removeAttribute("data-tier");
+    node.removeAttribute("aria-label");
+    return;
+  }
+  node.hidden = false;
+  node.classList.add("rarity-display", "rarity-tier-" + tier);
+  node.dataset.tier = String(tier);
+  const stars = document.createElement("span");
+  stars.className = "rarity-stars";
+  for (let i = 0; i < tier; i++) {
+    const star = document.createElement("span");
+    star.className = "rarity-star";
+    star.textContent = "★";
+    stars.append(star);
+  }
+  node.append(stars);
+  node.setAttribute("aria-label", names[tier] + " · " + tier + (tier === 1 ? " star" : " stars"));
+}
+
+function applyRarityCardStyle(card, value) {
+  card.classList.remove("rarity-card-tier-4", "rarity-card-tier-5", "rarity-card-tier-6");
+  const tier = Number(value);
+  if (Number.isInteger(tier) && tier >= 4 && tier <= 6) {
+    card.classList.add("rarity-card-tier-" + tier);
+    card.dataset.rarityTier = String(tier);
+  } else {
+    delete card.dataset.rarityTier;
+  }
+}
+
 function openLinkDetails(link, trigger) {
   const panel = $("#link-detail-panel");
   const backdrop = $("#detail-backdrop");
@@ -230,8 +267,7 @@ function openLinkDetails(link, trigger) {
   $("#detail-full-url").textContent = link.url || "";
   $("#detail-open").href = link.url;
   const rating = $("#detail-rating");
-  rating.hidden = !(Number.isInteger(link.rating) && link.rating >= 1 && link.rating <= 5);
-  rating.textContent = rating.hidden ? "" : "★".repeat(link.rating) + "☆".repeat(5-link.rating) + "  ·  RATING";
+  renderRarity(rating, link.rating, "detail-rating");
   panel.hidden = false;
   backdrop.hidden = false;
   document.body.classList.add("detail-open");
@@ -299,6 +335,7 @@ function renderLinks() {
   items.forEach((link, index) => {
     const card = document.createElement("article");
     card.className = "link-card";
+    applyRarityCardStyle(card, link.rating);
     card.style.animationDelay = `${Math.min(index * 65, 260)}ms`;
 
     const anchor = document.createElement("a");
@@ -328,11 +365,9 @@ function renderLinks() {
     title.className = "card-title";
     title.textContent = link.name;
     titleRow.append(title);
-    if (Number.isInteger(link.rating) && link.rating >= 1 && link.rating <= 5) {
+    if (Number.isInteger(link.rating) && link.rating >= 1 && link.rating <= 6) {
       const rating = document.createElement("span");
-      rating.className = "quality-rating";
-      rating.textContent = "★".repeat(link.rating) + "☆".repeat(5 - link.rating);
-      rating.setAttribute("aria-label", "Rating: " + link.rating + " out of 5");
+      renderRarity(rating, link.rating, "quality-rating");
       titleRow.append(rating);
     }
     if (isRecentlyAdded(link)) {
@@ -495,11 +530,9 @@ async function loadPublicArchive() {
       url.className = "archive-url";
       url.textContent = entry.url || "URL unavailable";
       let ratingNode = null;
-      if (Number.isInteger(entry.rating) && entry.rating >= 1 && entry.rating <= 5) {
+      if (Number.isInteger(entry.rating) && entry.rating >= 1 && entry.rating <= 6) {
         ratingNode = document.createElement("div");
-        ratingNode.className = "quality-rating archive-rating";
-        ratingNode.textContent = "★".repeat(entry.rating) + "☆".repeat(5 - entry.rating);
-        ratingNode.setAttribute("aria-label", "Rating: " + entry.rating + " out of 5");
+        renderRarity(ratingNode, entry.rating, "quality-rating archive-rating");
       }
       const date = document.createElement("time");
       date.className = "archive-date";
