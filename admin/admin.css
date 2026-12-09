@@ -237,3 +237,14 @@ body.lv-reduce-motion .rarity-display::before,body.lv-reduce-motion .rarity-disp
   .studio-viewport-button{flex:1}
   .studio-frame-shell[data-preview-size="mobile"] #studio-public-frame{height:680px}
 }
+
+
+/* V5 Site Studio Phase 4 — safer local draft management */
+.studio-actions{align-items:center;flex-wrap:wrap}
+.studio-draft-actions-secondary{display:flex;flex-wrap:wrap;gap:8px}
+.studio-actions .button:disabled{opacity:.42;cursor:not-allowed;transform:none;filter:none}
+@media(max-width:600px){
+  .studio-actions{align-items:stretch;flex-direction:column}
+  .studio-draft-actions-secondary{display:grid;grid-template-columns:1fr 1fr}
+  .studio-actions>.button{width:100%}
+}
