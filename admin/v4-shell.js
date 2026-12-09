@@ -161,5 +161,68 @@
     new MutationObserver(updateAverage).observe(stats,{childList:true,subtree:true,attributes:true});
     updateAverage();
   }
-  navigate("overview");
+  const preferenceKey = "lv-admin-preferences-v1";
+  const preferenceDefaults = {theme:"dark",accent:"violet",ambient:true,ambientStrength:"subtle",reduceMotion:false,defaultPage:"overview",density:"comfortable"};
+  const accentValues = {
+    violet:{main:"#7657e8",soft:"#a995ff",rgb:"118,87,232"},
+    blue:{main:"#398bff",soft:"#78b7ff",rgb:"57,139,255"},
+    teal:{main:"#25a99a",soft:"#72d9c9",rgb:"37,169,154"}
+  };
+  function readPreferences() {
+    try { return {...preferenceDefaults,...JSON.parse(localStorage.getItem(preferenceKey)||"{}")}; }
+    catch { return {...preferenceDefaults}; }
+  }
+  let preferences = readPreferences();
+  function savePreferences() {
+    try { localStorage.setItem(preferenceKey,JSON.stringify(preferences)); }
+    catch { const note=$("#dashboard-message"); if(note){note.textContent="Browser storage is unavailable; preferences may not persist.";note.className="message global-message error";} }
+  }
+  function applyPreferences() {
+    const root=document.documentElement, body=document.body;
+    const systemDark=window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? true;
+    const light=preferences.theme==="light" || (preferences.theme==="system"&&!systemDark);
+    body.classList.toggle("lv-light",light);
+    body.classList.toggle("lv-ambient-off",!preferences.ambient);
+    body.classList.toggle("lv-ambient-balanced",preferences.ambient&&preferences.ambientStrength==="balanced");
+    body.classList.toggle("lv-reduce-motion",!!preferences.reduceMotion);
+    body.classList.toggle("lv-compact",preferences.density==="compact");
+    const accent=accentValues[preferences.accent]||accentValues.violet;
+    root.style.setProperty("--accent",accent.main);
+    root.style.setProperty("--accent-soft",accent.soft);
+    root.style.setProperty("--accent-rgb",accent.rgb);
+    $(".theme-choice").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.themeChoice===preferences.theme)));
+    $(".accent-choice").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.accentChoice===preferences.accent)));
+    $(".density-choice").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.densityChoice===preferences.density)));
+    const ambient=$("#ambient-toggle"), strength=$("#ambient-strength"), motion=$("#motion-toggle"), page=$("#default-page");
+    if(ambient)ambient.checked=!!preferences.ambient;
+    if(strength)strength.value=preferences.ambientStrength;
+    if(motion)motion.checked=!!preferences.reduceMotion;
+    if(page)page.value=preferences.defaultPage;
+    const resetButtons=$("[data-reset-preferences]");
+    resetButtons.forEach(button=>button.disabled=false);
+  }
+  function updatePreference(key,value) {
+    preferences[key]=value;
+    savePreferences();
+    applyPreferences();
+  }
+  $(".theme-choice").forEach(button=>button.addEventListener("click",()=>updatePreference("theme",button.dataset.themeChoice)));
+  $(".accent-choice").forEach(button=>button.addEventListener("click",()=>updatePreference("accent",button.dataset.accentChoice)));
+  $(".density-choice").forEach(button=>button.addEventListener("click",()=>updatePreference("density",button.dataset.densityChoice)));
+  $("#ambient-toggle")?.addEventListener("change",event=>updatePreference("ambient",event.target.checked));
+  $("#ambient-strength")?.addEventListener("change",event=>updatePreference("ambientStrength",event.target.value));
+  $("#motion-toggle")?.addEventListener("change",event=>updatePreference("reduceMotion",event.target.checked));
+  $("#default-page")?.addEventListener("change",event=>updatePreference("defaultPage",event.target.value));
+  $("[data-reset-preferences]").forEach(button=>button.addEventListener("click",()=>{
+    if(!window.confirm("Reset appearance and dashboard preferences to their defaults?"))return;
+    preferences={...preferenceDefaults};
+    try { localStorage.removeItem(preferenceKey); localStorage.removeItem("lv-admin-sidebar-collapsed"); }
+    catch {}
+    document.body.classList.remove("sidebar-collapsed");
+    applyPreferences();
+  }));
+  const systemTheme=window.matchMedia?.("(prefers-color-scheme: dark)");
+  systemTheme?.addEventListener?.("change",()=>{if(preferences.theme==="system")applyPreferences();});
+  applyPreferences();
+  navigate(preferences.defaultPage||"overview");
 })();
