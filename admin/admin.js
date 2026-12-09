@@ -409,8 +409,11 @@
       const query = client.from("link_click_analytics").select("link_id,link_title,click_date,clicks").order("click_date",{ascending:false}).limit(5000);
       if (days) { const since = new Date(Date.now() - days * 86400000).toISOString().slice(0,10); query.gte("click_date",since); }
       const {data,error} = await query; if (error) throw error;
+      const {data:archiveRows,error:archiveError} = await client.from("link_archive").select("id");
+      if (archiveError) throw archiveError;
+      const retiredIds = new Set((archiveRows||[]).map(item=>String(item.id)));
       const rows=data||[], totals=new Map(), daily=new Map(); let totalClicks=0;
-      for (const item of rows) { const clicks=Number(item.clicks)||0; const current=totals.get(item.link_id)||{title:item.link_title||"Untitled link",clicks:0}; current.clicks+=clicks; totals.set(item.link_id,current); daily.set(item.click_date,(daily.get(item.click_date)||0)+clicks); totalClicks+=clicks; }
+      for (const item of rows) { const clicks=Number(item.clicks)||0; const current=totals.get(item.link_id)||{id:item.link_id,title:item.link_title||"Untitled link",clicks:0}; current.clicks+=clicks; totals.set(item.link_id,current); daily.set(item.click_date,(daily.get(item.click_date)||0)+clicks); totalClicks+=clicks; }
       analyticsSummary.replaceChildren();
       const metrics=document.createElement("div"); metrics.className="analytics-metrics";
       [["TOTAL OPENS",totalClicks.toLocaleString()],["LINKS OPENED",String(totals.size)],["DAYS WITH ACTIVITY",String(daily.size)]].forEach(([label,value])=>{const card=document.createElement("article");card.className="analytics-metric";const small=document.createElement("small");small.textContent=label;const strong=document.createElement("strong");strong.textContent=value;card.append(small,strong);metrics.append(card);});
@@ -424,7 +427,7 @@
       analyticsSummary.append(trend);
       const topSection=document.createElement("div");topSection.className="analytics-section-heading";const topTitle=document.createElement("h2");topTitle.textContent="Most opened links";const topMeta=document.createElement("span");topMeta.textContent="Top 10";topSection.append(topTitle,topMeta);analyticsSummary.append(topSection);
       const ranked=[...totals.values()].sort((a,b)=>b.clicks-a.clicks).slice(0,10);
-      if(!ranked.length){const empty=document.createElement("p");empty.className="muted";empty.textContent="No link opens recorded yet.";analyticsSummary.append(empty);}else{const list=document.createElement("div");list.className="analytics-list";ranked.forEach((item,index)=>{const row=document.createElement("div");row.className="analytics-row";const name=document.createElement("strong");name.textContent=(index+1)+". "+item.title;const count=document.createElement("span");count.textContent=item.clicks.toLocaleString();row.append(name,count);list.append(row);});analyticsSummary.append(list);}
+      if(!ranked.length){const empty=document.createElement("p");empty.className="muted";empty.textContent="No link opens recorded yet.";analyticsSummary.append(empty);}else{const list=document.createElement("div");list.className="analytics-list";ranked.forEach((item,index)=>{const row=document.createElement("div");row.className="analytics-row";const name=document.createElement("strong");name.textContent=(index+1)+". "+item.title;if(retiredIds.has(String(item.id))){const retired=document.createElement("span");retired.className="analytics-retired-label";retired.textContent="RETIRED";name.append(" ",retired);}const count=document.createElement("span");count.textContent=item.clicks.toLocaleString();row.append(name,count);list.append(row);});analyticsSummary.append(list);}
       if(period==="all"&&rows.length>=5000){const note=document.createElement("p");note.className="muted analytics-limit-note";note.textContent="Showing the latest 5,000 daily records. Narrow the date range for a complete recent-period view.";analyticsSummary.append(note);}
       return true;
     } catch(error) { analyticsSummary.replaceChildren();const warning=document.createElement("p");warning.className="message error";warning.textContent="Analytics couldn\u2019t load: "+(error?.message||"Check click-analytics table access, then refresh.");analyticsSummary.append(warning);return false; }
