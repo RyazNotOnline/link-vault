@@ -138,7 +138,6 @@
         target.append(item);
       });
     });
-    new MutationObserver(observerCallback => {}).disconnect();
     const observer = new MutationObserver(() => observerCallback());
     function observerCallback(){ 
       target.replaceChildren();
