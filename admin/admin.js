@@ -14,6 +14,7 @@
   const deleteDialog = $("#delete-dialog");
   let client;
   let currentLinks = [];
+  let formBaseline = "";
 
   function message(node, text, type = "") {
     node.textContent = text;
@@ -49,9 +50,13 @@
     $("#link-rating").value = "";
     $("#link-active").checked = true;
     $("#form-heading").textContent = "Add a link";
+    $("#workspace-title").textContent = "Add a link";
     $("#save-button").textContent = "Save link ↗";
     $("#cancel-edit").hidden = true;
     message(formMessage, "");
+    formBaseline = formSnapshot();
+    updateUnsavedState();
+    updateLivePreview();
   }
   function renderIdentityPreviewForNode(node, value, destination, title) {
     renderIdentityPreview(node, title);
@@ -209,6 +214,38 @@
       historyList.append(row);
     });
   }
+
+  function formSnapshot() {
+    return JSON.stringify({title:$("#link-title").value,url:$("#link-url").value,description:$("#link-description").value,order:$("#link-order").value,rating:$("#link-rating").value,featured:$("#link-featured").checked,active:$("#link-active").checked});
+  }
+  function updateUnsavedState() {
+    const dirty = Boolean(formBaseline) && formSnapshot() !== formBaseline;
+    const indicator = $("#unsaved-indicator");
+    if (indicator) indicator.hidden = !dirty;
+    return dirty;
+  }
+  function updateLivePreview() {
+    const title = $("#link-title").value.trim() || "Your link name";
+    const description = $("#link-description").value.trim() || "A short description will appear here.";
+    const rawUrl = $("#link-url").value.trim();
+    let domain = "example.com", fullUrl = "https://example.com";
+    try { const parsed = new URL(rawUrl); domain = parsed.hostname.replace(/^www\./,""); fullUrl = parsed.href; } catch {}
+    const rating = $("#link-rating").value;
+    ["preview-identity","detail-preview-identity"].forEach(id => renderIdentityPreview($("#"+id),title));
+    $("#preview-title").textContent = title;
+    $("#detail-preview-title").textContent = title;
+    $("#preview-description").textContent = description;
+    $("#detail-preview-description").textContent = description;
+    $("#preview-domain").textContent = domain;
+    $("#detail-preview-domain").textContent = fullUrl;
+    $("#preview-featured").hidden = !$("#link-featured").checked;
+    $("#detail-preview-featured").hidden = !$("#link-featured").checked;
+    const stars = rating ? "★".repeat(Number(rating)) + "☆".repeat(5-Number(rating)) : "";
+    $("#preview-rating").hidden = !rating;
+    $("#preview-rating").textContent = stars;
+    $("#detail-preview-rating").hidden = !rating;
+    $("#detail-preview-rating").textContent = rating ? stars + "  " + rating + " / 5" : "";
+  }
   function fillForm(link) {
     $("#link-id").value = link.id;
     $("#link-title").value = link.title || "";
@@ -220,11 +257,15 @@
     $("#link-featured").checked = Boolean(link.featured);
     $("#link-active").checked = Boolean(link.is_active);
     $("#form-heading").textContent = "Edit link";
+    $("#workspace-title").textContent = "Edit link";
     $("#save-button").textContent = "Update link ↗";
     $("#cancel-edit").hidden = false;
     message(formMessage, "Editing " + (link.title || "link"));
-    $("#link-title").focus();
-    window.scrollTo({top:0,behavior:"smooth"});
+    formBaseline = formSnapshot();
+    updateUnsavedState();
+    updateLivePreview();
+    window.LVAdminNavigate?.("add",{preserveForm:true});
+    $("#link-title").focus({preventScroll:true});
   }
   function confirmDelete(link) {
     $("#delete-link-name").textContent = link.title || "this link";
@@ -381,6 +422,7 @@
       message(loginMessage, error?.message || "Sign-in failed. Please try again.", "error");
     } finally {
       button.disabled = false;
+      if (draftButton) draftButton.disabled = false;
     }
   });
 
@@ -411,7 +453,9 @@
       updated_at:new Date().toISOString()
     };
     const button = $("#save-button");
+    const draftButton = $("#save-draft");
     button.disabled = true;
+    if (draftButton) draftButton.disabled = true;
     message(formMessage,id ? "Updating link…" : "Adding link…");
     try {
       const result = id
@@ -421,6 +465,7 @@
       resetForm();
       await loadLinks();
       message(formMessage,id ? "Link updated." : "Link added.","success");
+      window.LVAdminNavigate?.("links",{preserveForm:true});
     } catch (error) {
       message(formMessage,"Save failed: " + (error?.message || "Unexpected error"),"error");
     } finally {
@@ -477,8 +522,21 @@
       button.disabled=!$("#bulk-action").value||selectedLinkIds.size===0;
     }
   });
+
+  $("#save-draft").addEventListener("click",()=>{ $("#link-active").checked=false; form.requestSubmit(); });
+  $("#save-button").addEventListener("click",()=>{ $("#link-active").checked=true; });
+  ["input","change"].forEach(type=>form.addEventListener(type,()=>{updateUnsavedState();updateLivePreview();}));
+  $("[data-preview-mode]").forEach(button=>button.addEventListener("click",()=>{
+    const detail=button.dataset.previewMode==="detail";
+    $("#public-preview-card").hidden=detail;
+    $("#public-preview-detail").hidden=!detail;
+    $("[data-preview-mode]").forEach(item=>{const active=item===button;item.classList.toggle("active",active);item.setAttribute("aria-pressed",String(active));});
+  }));
+  window.LVAdminFormDirty = updateUnsavedState;
+  window.LVAdminResetForm = resetForm;
+  window.addEventListener("beforeunload",event=>{if(updateUnsavedState()){event.preventDefault();event.returnValue="";}});
   $("#link-title").addEventListener("input",syncIdentityPreview);
-  $("#cancel-edit").addEventListener("click",resetForm);
+  $("#cancel-edit").addEventListener("click",()=>{if(updateUnsavedState()&&!window.confirm("Discard your unsaved changes?"))return;resetForm();window.LVAdminNavigate?.("links",{preserveForm:true});});
   $("#refresh-button").addEventListener("click",loadLinks);
   $("#history-refresh").addEventListener("click",loadHistory);
   $("#analytics-refresh").addEventListener("click",loadAnalytics);
@@ -529,5 +587,6 @@
       }
     });
   }
+  resetForm();
   start();
 })();
