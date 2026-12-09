@@ -770,7 +770,7 @@ async function loadPublishedSiteSettings(){
   if(error){if(error.code!=="42P01"&&error.code!=="PGRST205")console.warn("Published site settings unavailable.",error);return}
   const s=data?.published_settings;if(!s||typeof s!=="object"||Array.isArray(s))return;
   const safe=(v,f,n)=>String(v??f).trim().slice(0,n),brand=safe(s["brand-name"],"linkvault",32)||"linkvault";
-  $(".brand-name, .hero-brand > span:last-of-type").forEach(n=>n.textContent=brand);
+  $$(".brand-name, .hero-brand > span:last-of-type").forEach(n=>n.textContent=brand);
   const fb=$(".footer > span:nth-child(2)");if(fb)fb.textContent=brand;
   const bl=$(".brand");if(bl)bl.setAttribute("aria-label",brand+" home");
   const cp=s.content||{};
@@ -788,7 +788,7 @@ async function loadPublishedSiteSettings(){
   document.body.dataset.studioBackground=allowed(s.background,["aurora","midnight","plain"],"aurora");
   document.body.dataset.studioWidth=allowed(s.width,["standard","wide","narrow"],"standard");
   document.body.dataset.view=allowed(s["layout-mode"],["grid","list","compact"],"grid");
-  $(".view-button").forEach(b=>b.classList.toggle("active",b.dataset.view===document.body.dataset.view));
+  $$(".view-button").forEach(b=>b.classList.toggle("active",b.dataset.view===document.body.dataset.view));
   document.body.dataset.motion=s.motion===false?"none":"aurora";
  }catch(e){console.warn("Could not load published Site Studio settings.",e)}
 }
