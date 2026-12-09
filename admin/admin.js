@@ -533,11 +533,11 @@
   $("#save-draft").addEventListener("click",()=>{ $("#link-active").checked=false; form.requestSubmit(); });
   $("#save-button").addEventListener("click",()=>{ $("#link-active").checked=true; });
   ["input","change"].forEach(type=>form.addEventListener(type,()=>{updateUnsavedState();updateLivePreview();}));
-  $("[data-preview-mode]").forEach(button=>button.addEventListener("click",()=>{
+  $$("[data-preview-mode]").forEach(button=>button.addEventListener("click",()=>{
     const detail=button.dataset.previewMode==="detail";
     $("#public-preview-card").hidden=detail;
     $("#public-preview-detail").hidden=!detail;
-    $("[data-preview-mode]").forEach(item=>{const active=item===button;item.classList.toggle("active",active);item.setAttribute("aria-pressed",String(active));});
+    $$("[data-preview-mode]").forEach(item=>{const active=item===button;item.classList.toggle("active",active);item.setAttribute("aria-pressed",String(active));});
   }));
   window.LVAdminFormDirty = updateUnsavedState;
   window.LVAdminResetForm = resetForm;
