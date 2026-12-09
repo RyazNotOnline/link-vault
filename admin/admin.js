@@ -409,9 +409,13 @@
       const query = client.from("link_click_analytics").select("link_id,link_title,click_date,clicks").order("click_date",{ascending:false}).limit(5000);
       if (days) { const since = new Date(Date.now() - days * 86400000).toISOString().slice(0,10); query.gte("click_date",since); }
       const {data,error} = await query; if (error) throw error;
-      const {data:archiveRows,error:archiveError} = await client.from("link_archive").select("id");
+      const [{data:archiveRows,error:archiveError},{data:hiddenRows,error:hiddenError}] = await Promise.all([
+        client.from("link_archive").select("id"),
+        client.from("links").select("id").eq("is_active",false)
+      ]);
       if (archiveError) throw archiveError;
-      const retiredIds = new Set((archiveRows||[]).map(item=>String(item.id)));
+      if (hiddenError) throw hiddenError;
+      const retiredIds = new Set([...(archiveRows||[]),...(hiddenRows||[])].map(item=>String(item.id)));
       const rows=data||[], totals=new Map(), daily=new Map(); let totalClicks=0;
       for (const item of rows) { const clicks=Number(item.clicks)||0; const current=totals.get(item.link_id)||{id:item.link_id,title:item.link_title||"Untitled link",clicks:0}; current.clicks+=clicks; totals.set(item.link_id,current); daily.set(item.click_date,(daily.get(item.click_date)||0)+clicks); totalClicks+=clicks; }
       analyticsSummary.replaceChildren();
