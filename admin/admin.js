@@ -55,18 +55,65 @@
   function renderIdentityPreviewForNode(node, value, destination, title) {
     renderIdentityPreview(node, title);
   }
+  const selectedLinkIds = new Set();
+  let linkView = localStorage.getItem("lv-admin-link-view") || "list";
+  if (!["list","grid","compact"].includes(linkView)) linkView = "list";
+  function filteredLinks() {
+    const query = ($("#link-search")?.value || "").trim().toLowerCase();
+    const rating = $("#rating-filter")?.value || "all";
+    const status = $("#status-filter")?.value || "all";
+    const sort = $("#link-sort")?.value || "default";
+    let items = currentLinks.filter(link => {
+      const text = [link.title,link.url,link.description].join(" ").toLowerCase();
+      const queryMatch = !query || text.includes(query);
+      const ratingMatch = rating === "all" || (rating === "unrated" ? link.rating == null : Number(link.rating) === Number(rating));
+      const statusMatch = status === "all" || (status === "published" ? Boolean(link.is_active) : status === "hidden" ? !link.is_active : Boolean(link.featured));
+      return queryMatch && ratingMatch && statusMatch;
+    });
+    if (sort === "title-asc") items.sort((a,b)=>(a.title||"").localeCompare(b.title||""));
+    if (sort === "title-desc") items.sort((a,b)=>(b.title||"").localeCompare(a.title||""));
+    if (sort === "rating-desc") items.sort((a,b)=>(b.rating||0)-(a.rating||0));
+    if (sort === "recent") items.sort((a,b)=>new Date(b.updated_at||b.created_at||0)-new Date(a.updated_at||a.created_at||0));
+    if (sort === "oldest") items.sort((a,b)=>new Date(a.created_at||0)-new Date(b.created_at||0));
+    return items;
+  }
+  function updateBulkBar() {
+    const bar = $("#bulk-toolbar");
+    const count = selectedLinkIds.size;
+    if (!bar) return;
+    bar.hidden = count === 0;
+    $("#selected-count").textContent = count + " selected";
+    $("#select-visible").textContent = filteredLinks().length && filteredLinks().every(link=>selectedLinkIds.has(String(link.id))) ? "Clear visible" : "Select visible";
+  }
   function renderLinks() {
     list.replaceChildren();
-    if (!currentLinks.length) {
+    const items = filteredLinks();
+    list.classList.remove("view-list","view-grid","view-compact");
+    list.classList.add("view-" + linkView);
+    $$(".view-switch").forEach(button => {
+      const active = button.dataset.viewMode === linkView;
+      button.classList.toggle("active",active);
+      button.setAttribute("aria-pressed",String(active));
+    });
+    if (!items.length) {
       const empty = document.createElement("p");
-      empty.className = "muted";
-      empty.textContent = "No links yet. Add your first one using the editor.";
+      empty.className = "muted empty-links";
+      empty.textContent = currentLinks.length ? "No links match these filters." : "No links yet. Add your first one using the editor.";
       list.append(empty);
     }
-    currentLinks.forEach(link => {
+    items.forEach(link => {
       const row = document.createElement("article");
       row.className = "link-row";
       row.dataset.rating = link.rating == null ? "" : String(link.rating);
+      row.dataset.id = String(link.id);
+      const selectWrap = document.createElement("label");
+      selectWrap.className = "link-select";
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.checked = selectedLinkIds.has(String(link.id));
+      checkbox.setAttribute("aria-label","Select " + (link.title || "link"));
+      checkbox.addEventListener("change",()=>{if(checkbox.checked)selectedLinkIds.add(String(link.id));else selectedLinkIds.delete(String(link.id));updateBulkBar();});
+      selectWrap.append(checkbox);
       const icon = document.createElement("span");
       icon.className = "link-icon";
       renderIdentityPreviewForNode(icon, link.icon, link.url, link.title);
@@ -76,10 +123,16 @@
       title.textContent = link.title || "";
       const url = document.createElement("small");
       url.textContent = link.url || "";
+      const description = document.createElement("small");
+      description.className = "link-description";
+      description.textContent = link.description || "";
       const status = document.createElement("span");
       status.className = "status" + (link.is_active ? "" : " hidden");
       status.textContent = link.is_active ? "Published" : "Hidden";
-      meta.append(title, url, status);
+      const rating = document.createElement("span");
+      rating.className = "link-rating";
+      rating.textContent = link.rating == null ? "Unrated" : "★".repeat(Math.max(0,Math.min(5,Number(link.rating)))) + " · " + link.rating + "/5";
+      meta.append(title,url,description,status,rating);
       const actions = document.createElement("div");
       actions.className = "row-actions";
       const edit = document.createElement("button");
@@ -89,15 +142,18 @@
       const remove = document.createElement("button");
       remove.type = "button";
       remove.className = "delete-button";
-      remove.textContent = "Delete";
+      remove.textContent = "Archive";
       remove.addEventListener("click", () => deleteLink(link));
       actions.append(edit, remove);
-      row.append(icon, meta, actions);
+      row.append(selectWrap,icon,meta,actions);
       list.append(row);
     });
+    const all = $("#select-all-links");
+    if (all) all.checked = items.length > 0 && items.every(link=>selectedLinkIds.has(String(link.id)));
     $("#total-count").textContent = currentLinks.length;
     $("#published-count").textContent = currentLinks.filter(x => x.is_active).length;
     $("#hidden-count").textContent = currentLinks.filter(x => !x.is_active).length;
+    updateBulkBar();
   }
   function historySummary(entry) {
     const snapshot = entry.new_data || entry.old_data || {};
