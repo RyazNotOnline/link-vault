@@ -209,7 +209,7 @@
               <label for="studio-layout-mode">Collection layout</label><select id="studio-layout-mode"><option value="grid">Responsive grid</option><option value="list">Editorial list</option><option value="compact">Compact grid</option></select>
               <label for="studio-width">Content width</label><select id="studio-width"><option value="standard">Standard</option><option value="wide">Wide</option><option value="narrow">Narrow</option></select>
               <label class="setting-row studio-toggle"><span><strong>Ambient motion</strong><small>Keep the public background gently animated.</small></span><input id="studio-motion" type="checkbox" checked></label>
-              <div class="studio-actions"><button class="button button-quiet" type="button" id="studio-reset">Reset draft</button><button class="button button-primary" type="button" id="studio-save">Save local draft</button></div>
+              <div class="studio-actions"><div class="studio-draft-actions-secondary"><button class="button button-quiet" type="button" id="studio-reset">Reset to defaults</button><button class="button button-quiet" type="button" id="studio-restore" disabled>Restore saved draft</button></div><button class="button button-primary" type="button" id="studio-save">Save local draft</button></div>
               <p class="muted studio-footnote">Draft settings are stored on this device only. They affect the preview frame, not the live public site or Supabase.</p>
             </section>
             <section class="surface studio-preview-panel">
