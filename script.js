@@ -735,7 +735,9 @@ if (studioPreviewMode && window.parent !== window) {
     $(".view-button").forEach(button => button.classList.toggle("active", button.dataset.view === document.body.dataset.view));
     document.body.dataset.motion = settings.motion === false ? "none" : "aurora";
     document.body.dataset.studioPreview = "true";
+    window.parent.postMessage({type:"LV_STUDIO_PREVIEW_APPLIED"}, window.location.origin);
   });
+  window.parent.postMessage({type:"LV_STUDIO_PREVIEW_READY"}, window.location.origin);
 }
 
 $("#footer-date").textContent = "EST. 2026";
