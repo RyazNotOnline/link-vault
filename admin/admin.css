@@ -151,3 +151,21 @@ body.lv-reduce-motion *,body.lv-reduce-motion *::before,body.lv-reduce-motion *:
 @keyframes rarityHalo{0%,100%{transform:scale(.97);opacity:.48}50%{transform:scale(1.07);opacity:1}}
 @media(prefers-reduced-motion:reduce){.rarity-display::before,.rarity-display::after,.rarity-star{animation:none!important;transition:none!important}.rarity-tier-4,.rarity-tier-5,.rarity-tier-6{text-shadow:none}}
 body.lv-reduce-motion .rarity-display::before,body.lv-reduce-motion .rarity-display::after,body.lv-reduce-motion .rarity-star{animation:none!important}
+
+
+/* V4 Phase 8.1 — rarity treatment on the complete live-preview surface */
+.public-preview-card.rarity-card-tier-4,.public-preview-detail.rarity-card-tier-4{
+  border-color:rgba(245,190,76,.48);
+  background:radial-gradient(ellipse at 0 0,rgba(245,190,76,.2),transparent 58%),linear-gradient(145deg,rgba(49,37,17,.97),rgba(20,20,27,.99));
+  box-shadow:0 18px 45px rgba(0,0,0,.28),0 0 30px rgba(245,190,76,.12),inset 0 1px rgba(255,226,157,.1);
+}
+.public-preview-card.rarity-card-tier-5,.public-preview-detail.rarity-card-tier-5{
+  border-color:rgba(246,113,194,.58);
+  background:radial-gradient(ellipse at 0 0,rgba(255,130,207,.25),transparent 58%),radial-gradient(ellipse at 100% 100%,rgba(135,91,255,.17),transparent 60%),linear-gradient(145deg,rgba(48,22,53,.98),rgba(16,18,30,.99));
+  box-shadow:0 18px 48px rgba(0,0,0,.3),0 0 34px rgba(219,91,210,.17),inset 0 1px rgba(255,213,248,.13);
+}
+.public-preview-card.rarity-card-tier-6,.public-preview-detail.rarity-card-tier-6{
+  border-color:rgba(255,58,78,.72);
+  background:radial-gradient(ellipse at 0 0,rgba(255,38,65,.3),transparent 55%),radial-gradient(ellipse at 100% 100%,rgba(135,5,34,.22),transparent 58%),linear-gradient(145deg,rgba(49,7,17,.99),rgba(10,10,17,.99));
+  box-shadow:0 18px 52px rgba(0,0,0,.38),0 0 36px rgba(255,34,58,.24),0 0 72px rgba(155,5,35,.14),inset 0 1px rgba(255,157,169,.17),inset 0 0 34px rgba(255,24,52,.1);
+}
