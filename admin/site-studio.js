@@ -1,10 +1,10 @@
 (() => {
   const $ = (id) => document.getElementById(id);
-  const settingKeys = ["brand-name","tagline","accent","theme","background","card-style","layout-mode","width","motion"];
+  const settingKeys = ["brand-name","accent","theme","background","card-style","layout-mode","width","motion"];
   const contentKeys = ["hero-label","collection-eyebrow","collection-title","collection-subtitle","empty-title"];
   const visibilityKeys = ["show-hero-meta","show-scroll-cue","show-archive-tab","show-footer"];
   const defaults = {
-    "brand-name":"linkvault",tagline:"Everything, exactly where you need it.",accent:"violet",theme:"dark",
+    "brand-name":"linkvault",accent:"violet",theme:"dark",
     background:"aurora","card-style":"glass","layout-mode":"grid",width:"standard",motion:true,
     content:{"hero-label":"YOUR COLLECTION","collection-eyebrow":"THE COLLECTION","collection-title":"All your links","collection-subtitle":"Everything, exactly where you need it.","empty-title":"No matches found"},
     visibility:{"show-hero-meta":true,"show-scroll-cue":true,"show-archive-tab":true,"show-footer":true}
