@@ -35,3 +35,5 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}button:disabled{
 @media(max-width:800px){.add-workspace{grid-template-columns:1fr}.preview-panel{position:static}.preview-stage{min-height:270px}.add-heading{align-items:flex-start;flex-direction:column;gap:10px}}
 @media(max-width:520px){.add-editor .form-actions{align-items:stretch;flex-direction:column-reverse}.form-actions-split>div{display:grid;grid-template-columns:1fr 1fr}.form-actions-split>#save-draft{width:100%}.preview-panel{padding:16px}.preview-stage{padding:12px}}
 @media(prefers-reduced-motion:reduce){.preview-identity{animation:none!important;transition:none!important}}
+
+.links-workspace{grid-template-columns:minmax(0,1fr)}
