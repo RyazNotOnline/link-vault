@@ -101,21 +101,6 @@
         <section class="page-view" data-view="links">
           <div class="page-heading"><div><div class="eyebrow">YOUR COLLECTION</div><h1>Link management</h1><p class="muted">Review, edit, publish, and organize your links.</p></div><button class="button button-primary" type="button" data-page-link="add">＋ Add link</button></div>
           <div class="workspace">
-            <section class="surface editor">
-              <div class="surface-heading"><div><div class="eyebrow">LINK EDITOR</div><h2 id="form-heading">Add a link</h2></div><span class="editor-mark">＋</span></div>
-              <form id="link-form">
-                <input id="link-id" type="hidden">
-                <label for="link-title">Name</label><input id="link-title" maxlength="80" required placeholder="Website name">
-                <label for="link-url">Destination URL</label><input id="link-url" type="url" required placeholder="https://example.com">
-                <label for="link-description">Description</label><textarea id="link-description" rows="3" maxlength="180" placeholder="A short explanation"></textarea>
-                <div class="two-col"><div class="identity-editor"><label>Card identity</label><div class="icon-preview"><span id="icon-preview" aria-hidden="true">L</span><small>Initial letter · animated color style</small></div></div><div><label for="link-order">Sort order</label><input id="link-order" type="number" value="0"></div></div>
-                <label for="link-rating">Quality rating</label>
-                <select id="link-rating"><option value="">Not rated</option><option value="1">★☆☆☆☆ — 1 / 5</option><option value="2">★★☆☆☆ — 2 / 5</option><option value="3">★★★☆☆ — 3 / 5</option><option value="4">★★★★☆ — 4 / 5</option><option value="5">★★★★★ — 5 / 5</option></select>
-                <div class="check-row"><label><input id="link-featured" type="checkbox"> Featured link</label><label><input id="link-active" type="checkbox" checked> Published</label></div>
-                <div class="form-actions"><button class="button button-primary" type="submit" id="save-button">Save link <span>↗</span></button><button class="button button-quiet" type="button" id="cancel-edit" hidden>Cancel</button></div>
-                <p id="form-message" class="message" role="status"></p>
-              </form>
-            </section>
             <section class="surface list-panel">
               <div class="surface-heading"><div><div class="eyebrow">COLLECTION</div><h2>All links</h2><p id="link-result-count" class="muted result-count">Loading collection…</p></div><button id="refresh-button" class="button button-quiet" type="button">↻ Refresh</button></div>
               <div class="link-tools">
@@ -133,6 +118,51 @@
           </div>
         </section>
 
+        <section class="page-view" data-view="add">
+          <div class="page-heading add-heading">
+            <div><div class="eyebrow">LINK WORKSPACE</div><h1 id="workspace-title">Add a link</h1><p class="muted">Shape the details, choose how it appears, then publish when it's ready.</p></div>
+            <span class="unsaved-indicator" id="unsaved-indicator" hidden>Unsaved changes</span>
+          </div>
+          <div class="add-workspace">
+            <section class="surface editor add-editor">
+              <div class="surface-heading"><div><div class="eyebrow">DETAILS &amp; PUBLISHING</div><h2 id="form-heading">Add a link</h2></div><span class="editor-mark">＋</span></div>
+              <form id="link-form">
+                <input id="link-id" type="hidden">
+                <label for="link-title">Name</label><input id="link-title" maxlength="80" required placeholder="Website name">
+                <label for="link-url">Destination URL</label><input id="link-url" type="url" required placeholder="https://example.com">
+                <label for="link-description">Description</label><textarea id="link-description" rows="3" maxlength="180" placeholder="A short explanation"></textarea>
+                <div class="two-col"><div class="identity-editor"><label>Card identity</label><div class="icon-preview"><span id="icon-preview" aria-hidden="true">L</span><small>Initial letter · animated color style</small></div></div><div><label for="link-order">Sort order</label><input id="link-order" type="number" value="0"></div></div>
+                <label for="link-rating">Quality rating</label>
+                <select id="link-rating"><option value="">Not rated</option><option value="1">★☆☆☆☆ — 1 / 5</option><option value="2">★★☆☆☆ — 2 / 5</option><option value="3">★★★☆☆ — 3 / 5</option><option value="4">★★★★☆ — 4 / 5</option><option value="5">★★★★★ — 5 / 5</option></select>
+                <div class="check-row"><label><input id="link-featured" type="checkbox"> Featured link</label><label><input id="link-active" type="checkbox" checked> Published</label></div>
+                <div class="form-actions form-actions-split"><button class="button button-quiet" type="button" id="save-draft">Save draft</button><div><button class="button button-quiet" type="button" id="cancel-edit">Cancel</button><button class="button button-primary" type="submit" id="save-button">Publish <span>↗</span></button></div></div>
+                <p id="form-message" class="message" role="status"></p>
+              </form>
+            </section>
+            <section class="surface preview-panel">
+              <div class="surface-heading"><div><div class="eyebrow">LIVE PREVIEW</div><h2>Public appearance</h2></div><span class="preview-live"><i></i> LIVE</span></div>
+              <div class="preview-switches" role="group" aria-label="Preview mode">
+                <button class="preview-switch active" type="button" data-preview-mode="card" aria-pressed="true">Card</button>
+                <button class="preview-switch" type="button" data-preview-mode="detail" aria-pressed="false">Details</button>
+              </div>
+              <div class="preview-stage">
+                <article class="public-preview-card" id="public-preview-card">
+                  <div class="preview-card-top"><span class="preview-identity identity-letter identity-l" id="preview-identity">L</span><span class="preview-arrow">↗</span></div>
+                  <div class="preview-card-copy"><div class="preview-title-row"><h3 id="preview-title">Your link name</h3><span class="preview-featured" id="preview-featured" hidden>FEATURED</span></div><p id="preview-description">A short description will appear here.</p><div class="preview-card-bottom"><span id="preview-domain">example.com</span><span id="preview-rating" class="preview-rating" hidden></span></div></div>
+                </article>
+                <section class="public-preview-detail" id="public-preview-detail" hidden>
+                  <div class="detail-preview-top"><span class="preview-identity identity-letter identity-l" id="detail-preview-identity">L</span><span class="preview-featured" id="detail-preview-featured" hidden>FEATURED</span></div>
+                  <h3 id="detail-preview-title">Your link name</h3>
+                  <p id="detail-preview-description">A short description will appear here.</p>
+                  <div class="detail-preview-domain" id="detail-preview-domain">https://example.com</div>
+                  <div class="detail-preview-rating" id="detail-preview-rating" hidden></div>
+                  <div class="detail-preview-button">Open link <span>↗</span></div>
+                </section>
+              </div>
+              <div class="preview-note"><span>✦</span><p>This is a live approximation of the public card and link details. Changes update as you type.</p></div>
+            </section>
+          </div>
+        </section>
         <section class="page-view" data-view="history">
           <div class="page-heading"><div><div class="eyebrow">AUDIT TRAIL</div><h1>History</h1><p class="muted">A record of changes made to your collection.</p></div><button id="history-refresh" class="button button-quiet" type="button">↻ Refresh</button></div>
           <section class="surface history-panel"><div id="history-list" class="history-list" aria-live="polite"><p class="muted">Loading history…</p></div></section>
