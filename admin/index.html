@@ -165,7 +165,17 @@
         </section>
         <section class="page-view" data-view="history">
           <div class="page-heading"><div><div class="eyebrow">AUDIT TRAIL</div><h1>History</h1><p class="muted">A record of changes made to your collection.</p></div><button id="history-refresh" class="button button-quiet" type="button">↻ Refresh</button></div>
-          <section class="surface history-panel"><div id="history-list" class="history-list" aria-live="polite"><p class="muted">Loading history…</p></div></section>
+          <section class="surface history-panel">
+            <div class="history-tools">
+              <label class="search-field"><span>⌕</span><input id="history-search" type="search" placeholder="Search link, URL, or changed fields…" autocomplete="off"></label>
+              <div class="history-filters">
+                <select id="history-action-filter" aria-label="Filter history by action"><option value="all">All changes</option><option value="inserted">Added</option><option value="edited">Edited</option><option value="deleted">Archived</option></select>
+                <select id="history-period-filter" aria-label="Filter history by date"><option value="30">Last 30 days</option><option value="7">Last 7 days</option><option value="90">Last 90 days</option><option value="all">All time</option></select>
+              </div>
+              <div class="history-results"><span id="history-count" class="muted result-count">Loading activity…</span><span class="history-limit muted">Showing up to 200 recent records</span></div>
+            </div>
+            <div id="history-list" class="history-list" aria-live="polite"><p class="muted">Loading history…</p></div>
+          </section>
         </section>
 
         <section class="page-view" data-view="analytics">
