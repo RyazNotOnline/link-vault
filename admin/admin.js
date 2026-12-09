@@ -66,6 +66,7 @@
     currentLinks.forEach(link => {
       const row = document.createElement("article");
       row.className = "link-row";
+      row.dataset.rating = link.rating == null ? "" : String(link.rating);
       const icon = document.createElement("span");
       icon.className = "link-icon";
       renderIdentityPreviewForNode(icon, link.icon, link.url, link.title);
