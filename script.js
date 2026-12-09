@@ -720,7 +720,7 @@ if (studioPreviewMode && window.parent !== window) {
     const allowed = (value, values, fallback) => values.includes(value) ? value : fallback;
     const brand = String(settings["brand-name"] || "linkvault").slice(0,32);
     const tagline = String(settings.tagline || "Everything, exactly where you need it.").slice(0,90);
-    $(".brand-name, .hero-brand > span:last-of-type").forEach(node => node.textContent = brand);
+    $$(".brand-name, .hero-brand > span:last-of-type").forEach(node => node.textContent = brand);
     const footerBrand = $(".footer > span:nth-child(2)");
     if (footerBrand) footerBrand.textContent = brand;
     const brandLink = $(".brand");
@@ -733,7 +733,7 @@ if (studioPreviewMode && window.parent !== window) {
     document.body.dataset.studioBackground = allowed(settings.background,["aurora","midnight","plain"],"aurora");
     document.body.dataset.studioWidth = allowed(settings.width,["standard","wide","narrow"],"standard");
     document.body.dataset.view = allowed(settings["layout-mode"],["grid","list","compact"],"grid");
-    $(".view-button").forEach(button => button.classList.toggle("active", button.dataset.view === document.body.dataset.view));
+    $$(".view-button").forEach(button => button.classList.toggle("active", button.dataset.view === document.body.dataset.view));
     document.body.dataset.motion = settings.motion === false ? "none" : "aurora";
     document.body.dataset.studioPreview = "true";
     window.parent.postMessage({type:"LV_STUDIO_PREVIEW_APPLIED"}, window.location.origin);
