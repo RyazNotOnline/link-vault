@@ -424,7 +424,7 @@
     } catch (error) {
       message(loginMessage, error?.message || "Sign-in failed. Please try again.", "error");
     } finally {
-      button.disabled = false;
+      button.disabled = !client?.auth;
     }
   });
 
@@ -583,6 +583,9 @@
     return null;
   }
   async function start() {
+    const loginButton = loginForm.querySelector('button[type="submit"]');
+    loginButton.disabled = true;
+    message(loginMessage, "Preparing secure sign-in…");
     if (stagingPreview) {
       $("#staging-readonly").hidden = false;
       $("#save-button").disabled = true;
@@ -599,12 +602,20 @@
       message(loginMessage,"Supabase's sign-in module could not be loaded. Check your connection and try again.","error");
       return;
     }
-    client = supabaseLibrary.createClient(window.LINKVAULT_SUPABASE_URL,window.LINKVAULT_SUPABASE_KEY);
+    try {
+      client = supabaseLibrary.createClient(window.LINKVAULT_SUPABASE_URL,window.LINKVAULT_SUPABASE_KEY);
+    } catch (error) {
+      client = null;
+      message(loginMessage,"Secure sign-in initialization failed: " + (error?.message || "Unexpected error"),"error");
+      return;
+    }
     if (!client?.auth) {
       client = null;
       message(loginMessage,"Authentication could not initialize. Refresh the page and try again.","error");
       return;
     }
+    loginButton.disabled = false;
+    message(loginMessage, "");
     client.auth.getSession()
       .then(({data,error}) => {
         if (error) throw error;
