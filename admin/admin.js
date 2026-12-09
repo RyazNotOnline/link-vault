@@ -346,22 +346,59 @@
     }
   }
 
+  let historyEntries = [];
+  function filteredHistory() {
+    const query = ($("#history-search")?.value || "").trim().toLowerCase();
+    const action = $("#history-action-filter")?.value || "all";
+    const period = $("#history-period-filter")?.value || "30";
+    const cutoff = period === "all" ? null : Date.now() - Number(period) * 24 * 60 * 60 * 1000;
+    return historyEntries.filter(entry => {
+      if (action !== "all" && entry.action !== action) return false;
+      if (cutoff && new Date(entry.changed_at).getTime() < cutoff) return false;
+      if (!query) return true;
+      const before = entry.old_data || {};
+      const after = entry.new_data || {};
+      const changed = ["title","url","description","icon","rating","featured","sort_order","is_active"]
+        .filter(key => before[key] !== after[key]).join(" ");
+      return [historySummary(entry), before.title, before.url, after.title, after.url, changed, entry.action]
+        .filter(Boolean).join(" ").toLowerCase().includes(query);
+    });
+  }
+  function refreshHistoryView() {
+    const entries = filteredHistory();
+    const count = $("#history-count");
+    if (count) count.textContent = entries.length.toLocaleString() + " matching changes";
+    renderHistory(entries);
+  }
   async function loadHistory() {
+    historyList.replaceChildren();
+    const loading = document.createElement("p");
+    loading.className = "muted";
+    loading.textContent = "Loading history…";
+    historyList.append(loading);
     try {
-      const {data,error} = await client.from("link_history")
+      const period = $("#history-period-filter")?.value || "30";
+      let request = client.from("link_history")
         .select("id,link_id,action,changed_at,old_data,new_data")
         .order("changed_at",{ascending:false})
         .order("id",{ascending:false})
-        .limit(50);
+        .limit(200);
+      if (period !== "all") {
+        const since = new Date(Date.now() - Number(period) * 24 * 60 * 60 * 1000).toISOString();
+        request = request.gte("changed_at", since);
+      }
+      const {data,error} = await request;
       if (error) throw error;
-      renderHistory(data || []);
+      historyEntries = data || [];
+      refreshHistoryView();
       return true;
     } catch (error) {
       historyList.replaceChildren();
       const warning = document.createElement("p");
       warning.className = "message error";
-      warning.textContent = "History couldn't load: " + (error?.message || "Apply the update-history database migration, then refresh.");
+      warning.textContent = "History couldn't load: " + (error?.message || "Check link-history table access, then refresh.");
       historyList.append(warning);
+      if ($("#history-count")) $("#history-count").textContent = "Unavailable";
       return false;
     }
   }
@@ -610,6 +647,9 @@
   $("#cancel-edit").addEventListener("click",()=>{if(updateUnsavedState()&&!window.confirm("Discard your unsaved changes?"))return;resetForm();window.LVAdminNavigate?.("links",{preserveForm:true});});
   $("#refresh-button").addEventListener("click",loadLinks);
   $("#history-refresh").addEventListener("click",loadHistory);
+  $("#history-search").addEventListener("input",refreshHistoryView);
+  $("#history-action-filter").addEventListener("change",refreshHistoryView);
+  $("#history-period-filter").addEventListener("change",loadHistory);
   $("#archive-refresh").addEventListener("click",loadArchive);
   document.addEventListener("lv:pagechange",event=>{if(event.detail?.page==="archive")loadArchive();});
   $("#archive-search").addEventListener("input",renderArchive);
@@ -623,7 +663,9 @@
       if (error) throw error;
       currentLinks = [];
       renderLinks();
+      historyEntries = [];
       renderHistory([]);
+      if ($("#history-count")) $("#history-count").textContent = "Signed out";
       archivedLinks = [];
       archiveList.replaceChildren();
       analyticsSummary.replaceChildren();

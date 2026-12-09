@@ -44,3 +44,8 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}button:disabled{
 /* V4 Phase 4 — archive browser */
 .archive-panel{padding:21px}.archive-tools{display:flex;align-items:center;gap:14px;margin-bottom:12px}.archive-tools .search-field{flex:1}.archive-list{display:grid}.archive-row{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:15px 2px;border-top:1px solid var(--line)}.archive-row:first-child{border-top:0}.archive-copy{display:grid;gap:5px;min-width:0}.archive-copy strong{font-size:12px}.archive-copy a{font:10px "DM Mono",monospace;color:#a99aff;overflow-wrap:anywhere}.archive-copy p{font-size:10px;margin:0}.archive-time{flex:0 0 auto;color:#8190a8;font:9px "DM Mono",monospace}.archive-footnote{font-size:10px;line-height:1.6;margin:15px 0 0;padding-top:13px;border-top:1px solid var(--line)}
 @media(max-width:600px){.archive-panel{padding:15px}.archive-row{align-items:flex-start;flex-direction:column;gap:7px}.archive-tools{align-items:stretch;flex-direction:column;gap:5px}}
+
+
+/* V4 Phase 5 — searchable, filterable audit history */
+.history-tools{display:grid;gap:10px;margin-bottom:14px}.history-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.history-filters select{min-width:0;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#111827;color:#cbd5e6;font-size:10px}.history-results{display:flex;align-items:center;justify-content:space-between;gap:10px}.history-limit{font-size:9px}.history-row{padding:15px 2px}.history-detail{overflow-wrap:anywhere}
+@media(max-width:540px){.history-results{align-items:flex-start;flex-direction:column;gap:3px}.history-filters{grid-template-columns:1fr}}
