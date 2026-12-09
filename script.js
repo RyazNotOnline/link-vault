@@ -763,3 +763,4 @@ $("#footer-date").textContent = "EST. 2026";
 loadSettings();
 renderLinks();
 loadLinksFromSupabase();
+loadPublishedSiteSettings();
