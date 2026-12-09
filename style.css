@@ -996,3 +996,76 @@ body[data-theme="light"] .detail-copy{background:rgba(35,28,60,.04);color:var(--
 .link-card:hover .rarity-tier-5::after,.link-card:hover .rarity-tier-6::after{opacity:1;transform:scale(1.1)}
 @media(prefers-reduced-motion:reduce){.rarity-display::before,.rarity-display::after,.rarity-star{animation:none!important;transition:none!important}.rarity-tier-4,.rarity-tier-5,.rarity-tier-6{text-shadow:none}}
 body[data-motion="none"] .rarity-display::before,body[data-motion="none"] .rarity-display::after,body[data-motion="none"] .rarity-star{animation:none!important}
+
+
+/* V4 Phase 8.1 — higher rarity transforms the whole card, not just its stars */
+.link-card.rarity-card-tier-4{
+  border-color:rgba(245,190,76,.38);
+  background:linear-gradient(145deg,rgba(49,37,17,.88),rgba(20,20,27,.96) 58%,rgba(18,17,24,.98));
+  box-shadow:0 12px 36px rgba(0,0,0,.2),0 0 24px rgba(245,190,76,.09),inset 0 1px rgba(255,226,157,.09);
+}
+.link-card.rarity-card-tier-4:before{
+  opacity:.9;
+  background:radial-gradient(ellipse at 5% 0,rgba(245,190,76,.2),transparent 55%),linear-gradient(115deg,rgba(245,190,76,.045),transparent 52%);
+}
+.link-card.rarity-card-tier-4:after{
+  opacity:.6;
+  background:linear-gradient(110deg,transparent 20%,rgba(255,224,154,.14) 48%,transparent 72%);
+  transform:translateX(-115%) rotate(24deg);
+}
+.link-card.rarity-card-tier-4:hover:after{transform:translateX(115%) rotate(24deg);opacity:1}
+.link-card.rarity-card-tier-5{
+  border-color:rgba(246,113,194,.48);
+  background:linear-gradient(145deg,rgba(48,22,53,.94),rgba(24,18,38,.97) 54%,rgba(16,18,30,.98));
+  box-shadow:0 15px 42px rgba(0,0,0,.25),0 0 30px rgba(219,91,210,.14),inset 0 1px rgba(255,213,248,.12);
+}
+.link-card.rarity-card-tier-5:before{
+  opacity:1;
+  background:radial-gradient(ellipse at 0 0,rgba(255,130,207,.24),transparent 56%),radial-gradient(ellipse at 100% 100%,rgba(135,91,255,.16),transparent 58%),linear-gradient(125deg,rgba(255,255,255,.035),transparent 48%);
+}
+.link-card.rarity-card-tier-5:after{
+  opacity:.72;
+  background:linear-gradient(110deg,transparent 8%,rgba(255,166,226,.02) 32%,rgba(255,226,250,.25) 50%,rgba(176,130,255,.07) 62%,transparent 86%);
+  transform:translateX(-120%) rotate(24deg);
+}
+.link-card.rarity-card-tier-5:hover:after{transform:translateX(120%) rotate(24deg);opacity:1}
+.link-card.rarity-card-tier-6{
+  border-color:rgba(255,58,78,.68);
+  background:linear-gradient(145deg,rgba(49,7,17,.98),rgba(20,8,17,.99) 48%,rgba(10,10,17,.99));
+  box-shadow:0 18px 48px rgba(0,0,0,.34),0 0 28px rgba(255,34,58,.2),0 0 64px rgba(155,5,35,.12),inset 0 1px rgba(255,157,169,.16),inset 0 0 32px rgba(255,24,52,.07);
+}
+.link-card.rarity-card-tier-6:before{
+  opacity:1;
+  background:radial-gradient(ellipse at 0 0,rgba(255,38,65,.3),transparent 52%),radial-gradient(ellipse at 100% 100%,rgba(135,5,34,.23),transparent 58%),linear-gradient(125deg,rgba(255,255,255,.045),transparent 48%);
+}
+.link-card.rarity-card-tier-6:after{
+  opacity:.9;
+  background:linear-gradient(110deg,transparent 5%,rgba(255,38,63,.04) 27%,rgba(255,177,186,.3) 49%,rgba(255,34,60,.12) 62%,transparent 86%);
+  transform:translateX(-125%) rotate(24deg);
+}
+.link-card.rarity-card-tier-6:hover:after{transform:translateX(125%) rotate(24deg);opacity:1}
+.link-card.rarity-card-tier-4 .card-icon{border-color:rgba(245,190,76,.35);background:linear-gradient(145deg,rgba(245,190,76,.24),rgba(245,190,76,.07));color:#ffe09a}
+.link-card.rarity-card-tier-5 .card-icon{border-color:rgba(246,113,194,.4);background:linear-gradient(145deg,rgba(246,113,194,.25),rgba(151,92,255,.1));color:#ffc4ed}
+.link-card.rarity-card-tier-6 .card-icon{border-color:rgba(255,70,87,.55);background:linear-gradient(145deg,rgba(255,38,65,.3),rgba(80,5,25,.22));color:#ff9aa5;box-shadow:0 0 22px rgba(255,38,65,.16)}
+.link-card.rarity-card-tier-4 .card-title{color:#fff1c9}
+.link-card.rarity-card-tier-5 .card-title{color:#ffe1f5}
+.link-card.rarity-card-tier-6 .card-title{color:#ffd9de;text-shadow:0 0 18px rgba(255,45,70,.22)}
+.public-preview-card.rarity-card-tier-4,.public-preview-detail.rarity-card-tier-4{
+  border-color:rgba(245,190,76,.48);
+  background:radial-gradient(ellipse at 0 0,rgba(245,190,76,.2),transparent 58%),linear-gradient(145deg,rgba(49,37,17,.97),rgba(20,20,27,.99));
+  box-shadow:0 18px 45px rgba(0,0,0,.28),0 0 30px rgba(245,190,76,.12),inset 0 1px rgba(255,226,157,.1);
+}
+.public-preview-card.rarity-card-tier-5,.public-preview-detail.rarity-card-tier-5{
+  border-color:rgba(246,113,194,.58);
+  background:radial-gradient(ellipse at 0 0,rgba(255,130,207,.25),transparent 58%),radial-gradient(ellipse at 100% 100%,rgba(135,91,255,.17),transparent 60%),linear-gradient(145deg,rgba(48,22,53,.98),rgba(16,18,30,.99));
+  box-shadow:0 18px 48px rgba(0,0,0,.3),0 0 34px rgba(219,91,210,.17),inset 0 1px rgba(255,213,248,.13);
+}
+.public-preview-card.rarity-card-tier-6,.public-preview-detail.rarity-card-tier-6{
+  border-color:rgba(255,58,78,.72);
+  background:radial-gradient(ellipse at 0 0,rgba(255,38,65,.3),transparent 55%),radial-gradient(ellipse at 100% 100%,rgba(135,5,34,.22),transparent 58%),linear-gradient(145deg,rgba(49,7,17,.99),rgba(10,10,17,.99));
+  box-shadow:0 18px 52px rgba(0,0,0,.38),0 0 36px rgba(255,34,58,.24),0 0 72px rgba(155,5,35,.14),inset 0 1px rgba(255,157,169,.17),inset 0 0 34px rgba(255,24,52,.1);
+}
+@media(prefers-reduced-motion:reduce){
+  .link-card.rarity-card-tier-4:after,.link-card.rarity-card-tier-5:after,.link-card.rarity-card-tier-6:after{transform:none!important}
+}
+body[data-motion="none"] .link-card.rarity-card-tier-4:after,body[data-motion="none"] .link-card.rarity-card-tier-5:after,body[data-motion="none"] .link-card.rarity-card-tier-6:after{transform:none!important}
