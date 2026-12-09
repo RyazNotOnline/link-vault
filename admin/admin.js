@@ -45,10 +45,7 @@
       star.textContent = "★";
       stars.append(star);
     }
-    const label = document.createElement("span");
-    label.className = "rarity-name";
-    label.textContent = names[tier];
-    node.append(stars, label);
+    node.append(stars);
     node.setAttribute("aria-label", names[tier] + " · " + tier + (tier === 1 ? " star" : " stars"));
   }
 
