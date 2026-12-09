@@ -611,6 +611,7 @@
   $("#refresh-button").addEventListener("click",loadLinks);
   $("#history-refresh").addEventListener("click",loadHistory);
   $("#archive-refresh").addEventListener("click",loadArchive);
+  document.addEventListener("lv:pagechange",event=>{if(event.detail?.page==="archive")loadArchive();});
   $("#archive-search").addEventListener("input",renderArchive);
   $("#analytics-refresh").addEventListener("click",loadAnalytics);
 
