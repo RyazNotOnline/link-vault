@@ -566,34 +566,18 @@
     }
   });
 
-  function loadSupabaseScript(src) {
-    return new Promise((resolve,reject) => {
-      const script = document.createElement("script");
-      script.src = src;
-      script.async = true;
-      script.onload = () => resolve();
-      script.onerror = () => reject(new Error("Could not load " + new URL(src).hostname));
-      document.head.appendChild(script);
-    });
-  }
   async function ensureSupabaseLibrary() {
-    const available = () => {
-      const library = window.supabase?.default || window.supabase;
-      return typeof library?.createClient === "function" ? library : null;
-    };
-    let library = available();
-    if (library) return library;
-    const mirrors = [
-      "https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js",
-      "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"
+    const sources = [
+      "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm",
+      "https://esm.sh/@supabase/supabase-js@2"
     ];
-    for (const url of mirrors) {
+    for (const source of sources) {
       try {
-        await loadSupabaseScript(url);
-        library = available();
-        if (library) return library;
+        const library = await import(source);
+        if (typeof library.createClient === "function") return library;
+        console.warn("Supabase module loaded without createClient:", source);
       } catch (error) {
-        console.warn("Supabase CDN fallback failed:", error.message);
+        console.warn("Supabase ESM source failed:", source, error);
       }
     }
     return null;
@@ -612,7 +596,7 @@
     }
     const supabaseLibrary = await ensureSupabaseLibrary();
     if (!supabaseLibrary) {
-      message(loginMessage,"Supabase's sign-in library couldn't be reached from this browser. Check your connection and try again.","error");
+      message(loginMessage,"Supabase's sign-in module could not be loaded. Check your connection and try again.","error");
       return;
     }
     client = supabaseLibrary.createClient(window.LINKVAULT_SUPABASE_URL,window.LINKVAULT_SUPABASE_KEY);
