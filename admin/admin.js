@@ -406,7 +406,7 @@
     const period = $("#analytics-period")?.value || "30";
     const days = period === "all" ? null : Number(period);
     try {
-      const query = client.from("link_click_analytics").select("link_id,link_title,click_date,clicks").order("click_date",{ascending:true}).limit(5000);
+      const query = client.from("link_click_analytics").select("link_id,link_title,click_date,clicks").order("click_date",{ascending:false}).limit(5000);
       if (days) { const since = new Date(Date.now() - days * 86400000).toISOString().slice(0,10); query.gte("click_date",since); }
       const {data,error} = await query; if (error) throw error;
       const rows=data||[], totals=new Map(), daily=new Map(); let totalClicks=0;
