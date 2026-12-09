@@ -3,8 +3,8 @@
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const app = $("#dashboard-view");
   if (!app) return;
-  const labels = {overview:"Overview",links:"Link Management",add:"Add Link",archive:"Archive",history:"History",analytics:"Analytics",appearance:"Appearance",settings:"Settings"};
-  const allowed = new Set(["overview","links","add","history","analytics","archive","appearance","settings"]);
+  const labels = {overview:"Overview",links:"Link Management",add:"Add Link",archive:"Archive",history:"History",analytics:"Analytics",studio:"Site Studio",appearance:"Appearance",settings:"Settings"};
+  const allowed = new Set(["overview","links","add","history","analytics","archive","studio","appearance","settings"]);
   const command = $("#command-dialog");
   const commandSearch = $("#command-search");
   const options = $("#command-options");
