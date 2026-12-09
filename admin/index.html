@@ -4,104 +4,327 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#090b13">
   <title>Link Vault — Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./admin.css">
-  <script src="../supabase-config.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script defer src="./admin.js"></script>
+  <script defer src="../supabase-config.js"></script>
+  <script defer src="../vendor/load-supabase.js?v=2.120.0"></script>
+  <script defer src="./admin.js?v=phase3-local-supabase-2"></script>
+  <script defer src="./v4-shell.js"></script>
+  <script defer src="./site-studio.js"></script>
 </head>
 <body>
-  <main class="shell">
-    <header class="topbar">
-      <a class="brand" href="../"><span class="brand-mark">LV</span><span>linkvault <small>/ admin</small></span></a>
-      <span class="private-tag">PRIVATE WORKSPACE</span>
-    </header>
-    <section id="login-view" class="auth-wrap">
+  <div class="login-screen" id="login-view">
+    <a class="login-brand" href="../" aria-label="Link Vault public collection"><span class="brand-mark">LV</span><span>linkvault</span></a>
+    <section class="login-card">
       <div class="eyebrow">OWNER ACCESS</div>
       <h1>Welcome back.</h1>
-      <p class="muted">Sign in to manage the Link Vault collection.</p>
-      <form id="login-form" class="panel auth-panel">
+      <p class="muted">Sign in to manage the collection.</p>
+      <form id="login-form" class="auth-form">
         <label for="email">Email</label>
         <input id="email" type="email" autocomplete="username" required>
         <label for="password">Password</label>
         <input id="password" type="password" autocomplete="current-password" required>
-        <button class="primary" type="submit">Sign in <span>↗</span></button>
+        <button class="button button-primary" type="submit" disabled>Sign in <span aria-hidden="true">↗</span></button>
         <p id="login-message" class="message" role="status"></p>
       </form>
       <a class="back-link" href="../">← Back to public collection</a>
     </section>
-    <section id="dashboard-view" hidden>
-      <div class="dashboard-heading">
-        <div><div class="eyebrow">COLLECTION CONTROL</div><h1>Manage links.</h1><p class="muted">Changes here update the shared collection database.</p></div>
-        <button id="signout-button" class="quiet-button" type="button">Sign out</button>
+    <p class="login-foot">LINK VAULT <span>·</span> PRIVATE ADMINISTRATION</p>
+  </div>
+
+  <div id="dashboard-view" class="app-shell" hidden>
+    <aside class="sidebar" id="sidebar">
+      <a class="sidebar-brand" href="../" aria-label="Link Vault public collection">
+        <span class="brand-mark">LV</span><span class="brand-word">linkvault</span>
+      </a>
+      <div class="sidebar-label">WORKSPACE</div>
+      <nav class="primary-nav" aria-label="Workspace navigation">
+        <button class="nav-item active" type="button" data-page="overview"><span class="nav-icon">◫</span><span class="nav-label">Overview</span></button>
+        <button class="nav-item" type="button" data-page="links"><span class="nav-icon">▤</span><span class="nav-label">Link Management</span></button>
+        <button class="nav-item" type="button" data-page="add"><span class="nav-icon">＋</span><span class="nav-label">Add Link</span></button>
+        <button class="nav-item" type="button" data-page="archive"><span class="nav-icon">▣</span><span class="nav-label">Archive</span><span class="nav-soon">LATER</span></button>
+        <button class="nav-item" type="button" data-page="history"><span class="nav-icon">↺</span><span class="nav-label">History</span></button>
+        <button class="nav-item" type="button" data-page="analytics"><span class="nav-icon">⌁</span><span class="nav-label">Analytics</span></button>
+        <button class="nav-item" type="button" data-page="studio"><span class="nav-icon">✧</span><span class="nav-label">Site Studio</span><span class="nav-soon">NEW</span></button>
+      </nav>
+      <div class="sidebar-label system-label">SYSTEM</div>
+      <nav class="primary-nav" aria-label="System navigation">
+        <button class="nav-item" type="button" data-page="appearance"><span class="nav-icon">◐</span><span class="nav-label">Appearance</span></button>
+        <button class="nav-item" type="button" data-page="settings"><span class="nav-icon">⚙</span><span class="nav-label">Settings</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <a class="public-link" href="../" target="_blank" rel="noopener"><span>↗</span><span class="nav-label">View public site</span></a>
+        <button id="signout-button" class="account-button" type="button"><span class="account-avatar">O</span><span class="account-copy"><strong>Owner account</strong><small>Sign out</small></span><span class="account-exit">↗</span></button>
       </div>
-      <div class="stats-row">
-        <div class="panel stat"><span class="muted">TOTAL LINKS</span><strong id="total-count">—</strong></div>
-        <div class="panel stat"><span class="muted">PUBLISHED</span><strong id="published-count">—</strong></div>
-        <div class="panel stat"><span class="muted">HIDDEN</span><strong id="hidden-count">—</strong></div>
-      </div>
-      <div class="workspace">
-        <section class="panel editor">
-          <div class="panel-heading"><div><div class="eyebrow">LINK EDITOR</div><h2 id="form-heading">Add a link</h2></div><span class="editor-mark">＋</span></div>
-          <form id="link-form">
-            <input id="link-id" type="hidden">
-            <label for="link-title">Name</label><input id="link-title" maxlength="80" required placeholder="Website name">
-            <label for="link-url">Destination URL</label><input id="link-url" type="url" required placeholder="https://example.com">
-            <label for="link-description">Description</label><textarea id="link-description" rows="3" maxlength="180" placeholder="A short explanation"></textarea>
-            <div class="two-col">
-              <div class="identity-editor">
-                <label>Card identity</label>
-                <div class="icon-preview"><span id="icon-preview" aria-hidden="true">L</span><small>Initial letter · animated color style</small></div>
+    </aside>
+
+    <main class="main-shell">
+      <header class="topbar">
+        <button id="sidebar-toggle" class="icon-button mobile-menu" type="button" aria-label="Toggle sidebar" aria-expanded="false">☰</button>
+        <div class="breadcrumbs"><span>Link Vault</span><i>/</i><strong id="current-section">Overview</strong></div>
+        <div class="topbar-actions">
+          <button id="command-open" class="command-trigger" type="button"><span>⌕</span><span>Jump to…</span><kbd>/</kbd></button>
+          <a class="top-public-link" href="../" target="_blank" rel="noopener">Public site <span>↗</span></a>
+        </div>
+      </header>
+
+      <div class="content-wrap">
+        <section class="page-view active" data-view="overview">
+          <div class="page-heading">
+            <div><div class="eyebrow">COLLECTION CONTROL</div><h1>Overview</h1><p class="muted">A clear view of what's happening across your collection.</p></div>
+            <span class="date-chip" id="overview-date"></span>
+          </div>
+          <div class="stats-grid">
+            <article class="stat-card"><span class="stat-label">TOTAL LINKS</span><strong id="total-count">—</strong><small>In your collection</small><span class="stat-mark">↗</span></article>
+            <article class="stat-card"><span class="stat-label">PUBLISHED</span><strong id="published-count">—</strong><small>Visible to visitors</small><span class="stat-mark">◉</span></article>
+            <article class="stat-card"><span class="stat-label">HIDDEN</span><strong id="hidden-count">—</strong><small>Not publicly listed</small><span class="stat-mark">◌</span></article>
+            <article class="stat-card"><span class="stat-label">AVERAGE RATING</span><strong id="average-rating">—</strong><small>Across rated links</small><span class="stat-mark">✧</span></article>
+          </div>
+          <div class="overview-grid">
+            <section class="surface overview-panel">
+              <div class="surface-heading"><div><div class="eyebrow">LATEST CHANGES</div><h2>Recent activity</h2></div><button class="text-action" type="button" data-page-link="history">View history ↗</button></div>
+              <div id="overview-activity" class="overview-feed"><p class="muted">Activity will appear when the collection loads.</p></div>
+            </section>
+            <section class="surface overview-panel">
+              <div class="surface-heading"><div><div class="eyebrow">COLLECTION PERFORMANCE</div><h2>Top links</h2></div><button class="text-action" type="button" data-page-link="analytics">View analytics ↗</button></div>
+              <div id="overview-popular" class="overview-feed"><p class="muted">Click activity will appear when analytics loads.</p></div>
+            </section>
+          </div>
+          <div class="overview-bottom">
+            <section class="surface quick-panel"><div class="eyebrow">QUICK ACTION</div><h2>Bring something new in.</h2><p class="muted">Add a link to the collection and control how it appears.</p><button class="button button-primary" type="button" data-page-link="add">Add a link <span>↗</span></button></section>
+            <section class="surface note-panel"><span class="note-icon">✦</span><div><strong>Private workspace</strong><p class="muted">Only authorized administrators can make changes. The public collection stays read-only.</p></div></section>
+          </div>
+        </section>
+
+        <section class="page-view" data-view="links">
+          <div class="page-heading"><div><div class="eyebrow">YOUR COLLECTION</div><h1>Link management</h1><p class="muted">Review, edit, publish, and organize your links.</p></div><button class="button button-primary" type="button" data-page-link="add">＋ Add link</button></div>
+          <div class="workspace links-workspace">
+            <section class="surface list-panel">
+              <div class="surface-heading"><div><div class="eyebrow">COLLECTION</div><h2>All links</h2><p id="link-result-count" class="muted result-count">Loading collection…</p></div><button id="refresh-button" class="button button-quiet" type="button">↻ Refresh</button></div>
+              <div class="link-tools">
+                <label class="search-field"><span>⌕</span><input id="link-search" type="search" placeholder="Search name, URL, description…" autocomplete="off"></label>
+                <div class="filter-row">
+                  <select id="rating-filter" aria-label="Filter by rating"><option value="all">All ratings</option><option value="unrated">Unrated</option><option value="1">Common · 1</option><option value="2">Rare · 2</option><option value="3">Epic · 3</option><option value="4">Legendary · 4</option><option value="5">Mythic · 5</option></select>
+                  <select id="status-filter" aria-label="Filter by status"><option value="all">All statuses</option><option value="published">Published</option><option value="hidden">Hidden</option><option value="featured">Featured</option></select>
+                  <select id="link-sort" aria-label="Sort links"><option value="default">Default order</option><option value="title-asc">Name A–Z</option><option value="title-desc">Name Z–A</option><option value="rating-desc">Highest rating</option><option value="recent">Recently updated</option><option value="oldest">Oldest first</option></select>
+                </div>
+                <div class="view-toolbar"><label class="select-visible"><input id="select-all-links" type="checkbox"> Select all visible</label><div class="view-switches" role="group" aria-label="Link display mode"><button class="view-switch" data-view-mode="list" type="button" aria-label="List view">☰</button><button class="view-switch" data-view-mode="grid" type="button" aria-label="Grid view">▦</button><button class="view-switch" data-view-mode="compact" type="button" aria-label="Compact view">≡</button></div></div>
               </div>
-              <div><label for="link-order">Sort order</label><input id="link-order" type="number" value="0"></div>
+              <div id="bulk-toolbar" class="bulk-toolbar" hidden><strong id="selected-count">0 selected</strong><button id="select-visible" type="button">Select visible</button><select id="bulk-action" aria-label="Bulk action"><option value="">Choose action…</option><option value="feature">Feature selected</option><option value="unfeature">Unfeature selected</option><option value="publish">Publish selected</option><option value="hide">Hide selected</option><option value="archive">Archive selected</option></select><button id="bulk-apply" class="button button-primary" type="button" disabled>Apply</button><button id="bulk-clear" class="button button-quiet" type="button">Clear</button></div>
+              <div id="links-list" class="links-list view-list"><p class="muted">Loading links…</p></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="page-view" data-view="add">
+          <div class="page-heading add-heading">
+            <div><div class="eyebrow">LINK WORKSPACE</div><h1 id="workspace-title">Add a link</h1><p class="muted">Shape the details, choose how it appears, then publish when it's ready.</p></div>
+            <div class="add-heading-status"><span class="unsaved-indicator" id="unsaved-indicator" hidden>Unsaved changes</span><span class="staging-readonly" id="staging-readonly" hidden>STAGING · READ-ONLY</span></div>
+          </div>
+          <div class="add-workspace">
+            <section class="surface editor add-editor">
+              <div class="surface-heading"><div><div class="eyebrow">DETAILS &amp; PUBLISHING</div><h2 id="form-heading">Add a link</h2></div><span class="editor-mark">＋</span></div>
+              <form id="link-form">
+                <input id="link-id" type="hidden">
+                <label for="link-title">Name</label><input id="link-title" maxlength="80" required placeholder="Website name">
+                <label for="link-url">Destination URL</label><input id="link-url" type="url" required placeholder="https://example.com">
+                <label for="link-description">Description</label><textarea id="link-description" rows="3" maxlength="180" placeholder="A short explanation"></textarea>
+                <div class="two-col"><div class="identity-editor"><label>Card identity</label><div class="icon-preview"><span id="icon-preview" aria-hidden="true">L</span><small>Initial letter · animated color style</small></div></div><div><label for="link-order">Sort order</label><input id="link-order" type="number" value="0"></div></div>
+                <label for="link-rating">Rarity tier</label>
+                <select id="link-rating"><option value="">Not rated</option><option value="1">★ — Common</option><option value="2">★★ — Rare</option><option value="3">★★★ — Epic</option><option value="4">★★★★ — Legendary</option><option value="5">★★★★★ — Mythic</option></select>
+                <div class="check-row"><label><input id="link-featured" type="checkbox"> Featured link</label><label><input id="link-active" type="checkbox" checked> Published</label></div>
+                <div class="form-actions form-actions-split"><button class="button button-quiet" type="button" id="save-draft">Save draft</button><div><button class="button button-quiet" type="button" id="cancel-edit">Cancel</button><button class="button button-primary" type="submit" id="save-button">Publish <span>↗</span></button></div></div>
+                <p id="form-message" class="message" role="status"></p>
+              </form>
+            </section>
+            <section class="surface preview-panel">
+              <div class="surface-heading"><div><div class="eyebrow">LIVE PREVIEW</div><h2>Public appearance</h2></div><span class="preview-live"><i></i> LIVE</span></div>
+              <div class="preview-switches" role="group" aria-label="Preview mode">
+                <button class="preview-switch active" type="button" data-preview-mode="card" aria-pressed="true">Card</button>
+                <button class="preview-switch" type="button" data-preview-mode="detail" aria-pressed="false">Details</button>
+              </div>
+              <div class="preview-stage">
+                <article class="public-preview-card" id="public-preview-card">
+                  <div class="preview-card-top"><span class="preview-identity identity-letter identity-l" id="preview-identity">L</span><span class="preview-arrow">↗</span></div>
+                  <div class="preview-card-copy"><div class="preview-title-row"><h3 id="preview-title">Your link name</h3><span class="preview-featured" id="preview-featured" hidden>FEATURED</span></div><p id="preview-description">A short description will appear here.</p><div class="preview-card-bottom"><span id="preview-domain">example.com</span><span id="preview-rating" class="preview-rating" hidden></span></div></div>
+                </article>
+                <section class="public-preview-detail" id="public-preview-detail" hidden>
+                  <div class="detail-preview-top"><span class="preview-identity identity-letter identity-l" id="detail-preview-identity">L</span><span class="preview-featured" id="detail-preview-featured" hidden>FEATURED</span></div>
+                  <h3 id="detail-preview-title">Your link name</h3>
+                  <p id="detail-preview-description">A short description will appear here.</p>
+                  <div class="detail-preview-domain" id="detail-preview-domain">https://example.com</div>
+                  <div class="detail-preview-rating" id="detail-preview-rating" hidden></div>
+                  <div class="detail-preview-button">Open link <span>↗</span></div>
+                </section>
+              </div>
+              <div class="preview-note"><span>✦</span><p>This is a live approximation of the public card and link details. Changes update as you type.</p></div>
+            </section>
+          </div>
+        </section>
+        <section class="page-view" data-view="history">
+          <div class="page-heading"><div><div class="eyebrow">AUDIT TRAIL</div><h1>History</h1><p class="muted">A record of changes made to your collection.</p></div><button id="history-refresh" class="button button-quiet" type="button">↻ Refresh</button></div>
+          <section class="surface history-panel">
+            <div class="history-tools">
+              <label class="search-field"><span>⌕</span><input id="history-search" type="search" placeholder="Search link, URL, or changed fields…" autocomplete="off"></label>
+              <div class="history-filters">
+                <select id="history-action-filter" aria-label="Filter history by action"><option value="all">All changes</option><option value="added">Added</option><option value="edited">Edited</option><option value="deleted">Archived</option></select>
+                <select id="history-period-filter" aria-label="Filter history by date"><option value="30">Last 30 days</option><option value="7">Last 7 days</option><option value="90">Last 90 days</option><option value="all">All time</option></select>
+              </div>
+              <div class="history-results"><span id="history-count" class="muted result-count">Loading activity…</span><span class="history-limit muted">Showing up to 200 recent records</span></div>
             </div>
-            <label for="link-rating">Quality rating</label>
-            <select id="link-rating">
-              <option value="">Not rated</option>
-              <option value="1">★☆☆☆☆ — 1 / 5</option>
-              <option value="2">★★☆☆☆ — 2 / 5</option>
-              <option value="3">★★★☆☆ — 3 / 5</option>
-              <option value="4">★★★★☆ — 4 / 5</option>
-              <option value="5">★★★★★ — 5 / 5</option>
-            </select>
-            <div class="check-row"><label><input id="link-featured" type="checkbox"> Featured link</label><label><input id="link-active" type="checkbox" checked> Published</label></div>
-            <div class="form-actions"><button class="primary" type="submit" id="save-button">Save link <span>↗</span></button><button class="quiet-button" type="button" id="cancel-edit" hidden>Cancel</button></div>
-            <p id="form-message" class="message" role="status"></p>
-          </form>
+            <div id="history-list" class="history-list" aria-live="polite"><p class="muted">Loading history…</p></div>
+          </section>
         </section>
-        <section class="panel list-panel">
-          <div class="panel-heading"><div><div class="eyebrow">YOUR COLLECTION</div><h2>All links</h2></div><button id="refresh-button" class="quiet-button" type="button">↻ Refresh</button></div>
-          <div id="links-list" class="links-list"><p class="muted">Loading links…</p></div>
+
+        <section class="page-view" data-view="analytics">
+          <div class="page-heading"><div><div class="eyebrow">COLLECTION INSIGHTS</div><h1>Analytics</h1><p class="muted">Aggregate link opens. No visitor profiles or IP addresses are stored.</p></div><div class="analytics-actions"><select id="analytics-period" aria-label="Analytics date range"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="all">All available history</option></select><button id="analytics-refresh" class="button button-quiet" type="button">↻ Refresh</button></div></div>
+          <section class="surface analytics-panel"><div id="analytics-summary" class="analytics-summary" aria-live="polite"><p class="muted">Loading analytics…</p></div></section>
         </section>
+
+        <section class="page-view" data-view="archive">
+          <div class="page-heading"><div><div class="eyebrow">RETIRED LINKS</div><h1>Archive</h1><p class="muted">Browse links removed from the public collection. Archived records are preserved separately.</p></div><button id="archive-refresh" class="button button-quiet" type="button">↻ Refresh</button></div>
+          <section class="surface archive-panel">
+            <div class="archive-tools"><label class="search-field"><span>⌕</span><input id="archive-search" type="search" placeholder="Search archived links…" autocomplete="off"></label><span id="archive-count" class="muted result-count">Loading archive…</span></div>
+            <div id="archive-list" class="archive-list" aria-live="polite"><p class="muted">Loading archive…</p></div>
+            <p class="archive-footnote muted">Restore and permanent-retention controls will be added after a dedicated, admin-verified database workflow is in place.</p>
+          </section>
+        </section>
+
+        <section class="page-view" data-view="studio">
+          <div class="page-heading"><div><div class="eyebrow">PUBLIC EXPERIENCE</div><h1>Site Studio</h1><p class="muted">Shape the look and feel of the public collection. Changes stay in a local draft until a publishing workflow is connected.</p></div><span class="studio-draft-state" id="studio-draft-state">LOCAL DRAFT</span></div>
+          <div class="studio-layout">
+            <section class="surface studio-controls">
+              <div class="surface-heading"><div><div class="eyebrow">IDENTITY</div><h2>Branding</h2></div></div>
+              <label for="studio-brand-name">Site name</label><input id="studio-brand-name" maxlength="32" value="linkvault">
+              <label for="studio-accent">Brand accent</label><select id="studio-accent"><option value="violet">Electric violet</option><option value="blue">Signal blue</option><option value="mint">Soft mint</option><option value="rose">Rose</option></select>
+              <label for="studio-theme">Public theme</label><select id="studio-theme"><option value="dark">Dark</option><option value="light">Light</option></select>
+              <div class="studio-section-divider"></div>
+              <div class="surface-heading"><div><div class="eyebrow">ATMOSPHERE</div><h2>Public appearance</h2></div></div>
+              <label for="studio-background">Background</label><select id="studio-background"><option value="aurora">Quiet aurora</option><option value="midnight">Midnight grid</option><option value="plain">Clean solid</option></select>
+              <label for="studio-card-style">Card treatment</label><select id="studio-card-style"><option value="glass">Layered glass</option><option value="solid">Solid panels</option><option value="outline">Minimal outline</option></select>
+              <label for="studio-layout-mode">Collection layout</label><select id="studio-layout-mode"><option value="grid">Responsive grid</option><option value="list">Editorial list</option><option value="compact">Compact grid</option></select>
+              <label for="studio-width">Content width</label><select id="studio-width"><option value="standard">Standard</option><option value="wide">Wide</option><option value="narrow">Narrow</option></select>
+              <label class="setting-row studio-toggle"><span><strong>Ambient motion</strong><small>Keep the public background gently animated.</small></span><input id="studio-motion" type="checkbox" checked></label>
+              <div class="studio-actions"><div class="studio-draft-actions-secondary"><button class="button button-quiet" type="button" id="studio-reset">Reset to defaults</button><button class="button button-quiet" type="button" id="studio-restore" disabled>Restore saved draft</button><button class="button button-quiet" type="button" id="studio-discard" disabled>Discard changes</button><button class="button button-quiet" type="button" id="studio-undo-publish" disabled>Undo last publish</button></div><div class="studio-publish-actions"><button class="button button-quiet" type="button" id="studio-save">Save local draft</button><button class="button button-primary" type="button" id="studio-publish">Publish to public site ↗</button></div></div>
+              <p class="muted studio-footnote">Local drafts stay on this device. Publishing updates the public site for everyone; each publish keeps one previous version for rollback.</p>
+            </section>
+            <section class="surface studio-preview-panel">
+              <div class="surface-heading"><div><div class="eyebrow">LIVE PREVIEW</div><h2>Public collection</h2></div><span class="preview-live" id="studio-preview-status"><i></i> CONNECTING</span></div>
+              <div class="studio-preview-toolbar" role="group" aria-label="Preview viewport"><span>VIEWPORT</span><div class="studio-viewport-switches"><button type="button" class="studio-viewport-button active" data-preview-size="desktop" aria-pressed="true">Desktop</button><button type="button" class="studio-viewport-button" data-preview-size="tablet" aria-pressed="false">Tablet</button><button type="button" class="studio-viewport-button" data-preview-size="mobile" aria-pressed="false">Mobile</button></div></div><div class="studio-frame-shell" id="studio-frame-shell" data-preview-size="desktop"><iframe id="studio-public-frame" title="Live public Link Vault preview" src="../?studioPreview=1" loading="eager" referrerpolicy="same-origin"></iframe><div class="studio-frame-caption">REAL PUBLIC PAGE <span>·</span> TEMPORARY PREVIEW</div></div>
+              <p class="preview-note"><span>✦</span><span>This is the actual public page with your draft settings applied temporarily. Nothing is published or written to the database.</span></p>
+            </section>
+          </div>
+          <div class="studio-content-grid">
+            <section class="surface studio-content-panel">
+              <div class="surface-heading"><div><div class="eyebrow">CONTENT</div><h2>Page copy</h2></div><span class="editor-mark">Aa</span></div>
+              <p class="muted studio-panel-intro">Edit the words visitors see. Text is applied safely as plain text in the preview.</p>
+              <label for="studio-hero-label">Hero eyebrow</label><input id="studio-hero-label" maxlength="40" value="YOUR COLLECTION">
+              <label for="studio-collection-eyebrow">Collection eyebrow</label><input id="studio-collection-eyebrow" maxlength="40" value="THE COLLECTION">
+              <label for="studio-collection-title">Collection heading</label><input id="studio-collection-title" maxlength="64" value="All your links">
+              <label for="studio-collection-subtitle">Collection introduction</label><textarea id="studio-collection-subtitle" maxlength="120" rows="2">Everything, exactly where you need it.</textarea>
+              <label for="studio-empty-title">Empty-state heading</label><input id="studio-empty-title" maxlength="64" value="No matches found">
+            </section>
+            <section class="surface studio-content-panel">
+              <div class="surface-heading"><div><div class="eyebrow">PAGE STRUCTURE</div><h2>Visible elements</h2></div><span class="editor-mark">▤</span></div>
+              <p class="muted studio-panel-intro">Choose which supporting elements appear on the public page. Core search and collection content stay available.</p>
+              <label class="setting-row"><span><strong>Collection metadata</strong><small>Link count and supporting label beneath the search.</small></span><input id="studio-show-hero-meta" type="checkbox" checked></label>
+              <label class="setting-row"><span><strong>Scroll cue</strong><small>Small prompt at the bottom of the hero.</small></span><input id="studio-show-scroll-cue" type="checkbox" checked></label>
+              <label class="setting-row"><span><strong>Archive tab</strong><small>Let visitors open the retired-links archive.</small></span><input id="studio-show-archive-tab" type="checkbox" checked></label>
+              <label class="setting-row"><span><strong>Footer</strong><small>Show the closing brand line.</small></span><input id="studio-show-footer" type="checkbox" checked></label>
+              <div class="studio-structure-note"><strong>Protected structure</strong><span>Search, collection data, link details, and navigation behavior cannot be removed or replaced by custom code.</span></div>
+            </section>
+          </div>
+        </section>
+        <section class="page-view" data-view="appearance">
+          <div class="page-heading"><div><div class="eyebrow">PERSONALIZE YOUR WORKSPACE</div><h1>Appearance</h1><p class="muted">Tune the admin interface. These preferences affect this browser only.</p></div><button class="button button-quiet" type="button" data-reset-preferences>Reset appearance</button></div>
+          <div class="settings-grid">
+            <section class="surface preference-panel">
+              <div class="surface-heading"><div><div class="eyebrow">COLOR MODE</div><h2>Interface theme</h2></div></div>
+              <p class="muted preference-description">Choose the workspace contrast that feels right.</p>
+              <div class="choice-row" role="group" aria-label="Interface theme">
+                <button class="choice-card theme-choice" type="button" data-theme-choice="dark" aria-pressed="true"><span class="theme-swatch theme-swatch-dark"></span><strong>Dark</strong><small>Deep, low-glare surfaces</small></button>
+                <button class="choice-card theme-choice" type="button" data-theme-choice="light" aria-pressed="false"><span class="theme-swatch theme-swatch-light"></span><strong>Light</strong><small>Bright, clear surfaces</small></button>
+                <button class="choice-card theme-choice" type="button" data-theme-choice="system" aria-pressed="false"><span class="theme-swatch theme-swatch-system"></span><strong>System</strong><small>Follow device setting</small></button>
+              </div>
+            </section>
+            <section class="surface preference-panel">
+              <div class="surface-heading"><div><div class="eyebrow">ACCENT</div><h2>Interface color</h2></div></div>
+              <p class="muted preference-description">Used for active states, focus rings, and primary accents. Link rarity colors stay independent.</p>
+              <div class="accent-options" role="group" aria-label="Accent color">
+                <button class="accent-choice" type="button" data-accent-choice="violet" aria-pressed="true"><i class="accent-dot accent-violet"></i><span>Violet</span></button>
+                <button class="accent-choice" type="button" data-accent-choice="blue" aria-pressed="false"><i class="accent-dot accent-blue"></i><span>Blue</span></button>
+                <button class="accent-choice" type="button" data-accent-choice="teal" aria-pressed="false"><i class="accent-dot accent-teal"></i><span>Teal</span></button>
+              </div>
+            </section>
+            <section class="surface preference-panel">
+              <div class="surface-heading"><div><div class="eyebrow">AMBIENCE</div><h2>Background atmosphere</h2></div></div>
+              <p class="muted preference-description">Control the subtle glow and grid behind the workspace.</p>
+              <label class="setting-row"><span><strong>Ambient background</strong><small>Soft color glow and fine grid texture</small></span><input id="ambient-toggle" type="checkbox" checked></label>
+              <label class="setting-field" for="ambient-strength"><span><strong>Intensity</strong><small>Keep effects restrained for smoother performance.</small></span><select id="ambient-strength"><option value="subtle">Subtle</option><option value="balanced">Balanced</option></select></label>
+            </section>
+            <section class="surface preference-panel">
+              <div class="surface-heading"><div><div class="eyebrow">MOTION</div><h2>Animation</h2></div></div>
+              <p class="muted preference-description">Respect your device's reduced-motion setting automatically.</p>
+              <label class="setting-row"><span><strong>Reduce interface motion</strong><small>Minimize transitions and animated effects.</small></span><input id="motion-toggle" type="checkbox"></label>
+              <p class="preference-footnote muted" id="motion-system-note">Your operating system's reduced-motion preference is also respected.</p>
+            </section>
+          </div>
+        </section>
+        <section class="page-view" data-view="settings">
+          <div class="page-heading"><div><div class="eyebrow">WORKSPACE PREFERENCES</div><h1>Settings</h1><p class="muted">Set how the admin dashboard opens and how information is arranged.</p></div><button class="button button-quiet" type="button" data-reset-preferences>Reset preferences</button></div>
+          <div class="settings-grid">
+            <section class="surface preference-panel">
+              <div class="surface-heading"><div><div class="eyebrow">STARTUP</div><h2>Default workspace</h2></div></div>
+              <p class="muted preference-description">Choose the first page shown after you sign in.</p>
+              <label class="setting-field" for="default-page"><span><strong>Open dashboard to</strong><small>You can still switch pages any time.</small></span><select id="default-page"><option value="overview">Overview</option><option value="links">Link Management</option><option value="history">History</option><option value="analytics">Analytics</option></select></label>
+            </section>
+            <section class="surface preference-panel">
+              <div class="surface-heading"><div><div class="eyebrow">DENSITY</div><h2>Dashboard spacing</h2></div></div>
+              <p class="muted preference-description">Adjust how much content fits on screen.</p>
+              <div class="density-options" role="group" aria-label="Dashboard density">
+                <button class="choice-card density-choice" type="button" data-density-choice="comfortable" aria-pressed="true"><strong>Comfortable</strong><small>More breathing room</small></button>
+                <button class="choice-card density-choice" type="button" data-density-choice="compact" aria-pressed="false"><strong>Compact</strong><small>Tighter rows and panels</small></button>
+              </div>
+            </section>
+            <section class="surface preference-panel settings-info-panel">
+              <div class="surface-heading"><div><div class="eyebrow">PRIVACY &amp; STORAGE</div><h2>How preferences work</h2></div></div>
+              <ul class="settings-facts"><li>Appearance and layout preferences are saved in this browser only.</li><li>They do not change public-site styling or collection data.</li><li>Clearing this browser's site data resets these preferences.</li><li>Account access and database permissions remain controlled by Supabase authentication and policies.</li></ul>
+            </section>
+            <section class="surface preference-panel settings-info-panel">
+              <div class="surface-heading"><div><div class="eyebrow">SAFETY</div><h2>Administrative actions</h2></div></div>
+              <p class="muted preference-description">Confirmation prompts for destructive actions and unsaved changes stay enabled. This prevents accidental changes to the collection.</p>
+              <p class="preference-footnote muted">No security keys, database permissions, or account credentials are stored in these interface settings.</p>
+            </section>
+          </div>
+        </section>
+        <p id="dashboard-message" class="message global-message" role="status"></p>
       </div>
-      <section class="panel history-panel" aria-labelledby="history-title">
-        <div class="panel-heading">
-          <div><div class="eyebrow">AUDIT TRAIL</div><h2 id="history-title">Update history</h2><p class="muted history-intro">The latest 50 changes to your collection.</p></div>
-          <button id="history-refresh" class="quiet-button" type="button">↻ Refresh</button>
-        </div>
-        <div id="history-list" class="history-list" aria-live="polite"><p class="muted">Loading history…</p></div>
-      </section>
-      <section class="panel history-panel analytics-panel" aria-labelledby="analytics-title">
-        <div class="panel-heading">
-          <div><div class="eyebrow">COLLECTION INSIGHTS</div><h2 id="analytics-title">Link analytics</h2><p class="muted history-intro">Aggregate link opens by link. No visitor profiles or IP addresses are stored.</p></div>
-          <button id="analytics-refresh" class="quiet-button" type="button">↻ Refresh</button>
-        </div>
-        <div id="analytics-summary" class="analytics-summary" aria-live="polite"><p class="muted">Loading analytics…</p></div>
-      </section>
-      <p id="dashboard-message" class="message global-message" role="status"></p>
-      <a class="back-link" href="../">← View public collection</a>
-    </section>
-    <dialog id="delete-dialog" class="confirm-dialog" aria-labelledby="delete-dialog-title" aria-describedby="delete-dialog-description">
-      <div class="dialog-icon" aria-hidden="true">!</div>
-      <div class="eyebrow">REMOVE LINK</div>
-      <h2 id="delete-dialog-title">Delete this link?</h2>
-      <p id="delete-dialog-description" class="muted">You're about to remove <strong id="delete-link-name"></strong> from your collection. This action can't be undone.</p>
-      <form method="dialog" class="dialog-actions">
-        <button class="quiet-button" type="submit" value="cancel" autofocus>Keep link</button>
-        <button class="danger-button" type="submit" value="delete">Delete link</button>
-      </form>
-    </dialog>
-    <footer>LINK VAULT <span>•</span> PRIVATE ADMIN</footer>
-  </main>
+    </main>
+    <div class="mobile-scrim" id="mobile-scrim"></div>
+  </div>
+
+  <dialog id="command-dialog" class="command-dialog" aria-label="Navigate dashboard">
+    <div class="command-search"><span>⌕</span><input id="command-search" type="search" placeholder="Find a workspace…" autocomplete="off"><kbd>ESC</kbd></div>
+    <div class="command-options" id="command-options">
+      <button type="button" data-command-page="overview">Overview <kbd>O</kbd></button>
+      <button type="button" data-command-page="links">Link Management <kbd>L</kbd></button>
+      <button type="button" data-command-page="add">Add Link <kbd>A</kbd></button>
+      <button type="button" data-command-page="history">History <kbd>H</kbd></button>
+      <button type="button" data-command-page="analytics">Analytics <kbd>N</kbd></button>
+      <button type="button" data-command-page="studio">Site Studio <kbd>V</kbd></button>
+      <button type="button" data-command-page="appearance">Appearance <kbd>P</kbd></button>
+      <button type="button" data-command-page="settings">Settings <kbd>S</kbd></button>
+    </div>
+  </dialog>
+
+  <dialog id="delete-dialog" class="confirm-dialog" aria-labelledby="delete-dialog-title" aria-describedby="delete-dialog-description">
+    <div class="dialog-icon" aria-hidden="true">!</div><div class="eyebrow">REMOVE LINK</div><h2 id="delete-dialog-title">Delete this link?</h2>
+    <p id="delete-dialog-description" class="muted">You're about to remove <strong id="delete-link-name"></strong> from your collection. This action can't be undone.</p>
+    <form method="dialog" class="dialog-actions"><button class="button button-quiet" type="submit" value="cancel" autofocus>Keep link</button><button class="button button-danger" type="submit" value="delete">Delete link</button></form>
+  </dialog>
 </body>
 </html>
