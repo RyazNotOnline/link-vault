@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./admin.css">
   <script defer src="../supabase-config.js"></script>
-  <script defer src="./admin.js"></script>
+  <script defer src="./admin.js?v=phase3-auth-guard-3"></script>
   <script defer src="./v4-shell.js"></script>
 </head>
 <body>
@@ -26,7 +26,7 @@
         <input id="email" type="email" autocomplete="username" required>
         <label for="password">Password</label>
         <input id="password" type="password" autocomplete="current-password" required>
-        <button class="button button-primary" type="submit">Sign in <span aria-hidden="true">↗</span></button>
+        <button class="button button-primary" type="submit" disabled>Sign in <span aria-hidden="true">↗</span></button>
         <p id="login-message" class="message" role="status"></p>
       </form>
       <a class="back-link" href="../">← Back to public collection</a>
