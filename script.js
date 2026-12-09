@@ -244,6 +244,17 @@ function renderRarity(node, value, baseClass) {
   node.setAttribute("aria-label", names[tier] + " · " + tier + (tier === 1 ? " star" : " stars"));
 }
 
+function applyRarityCardStyle(card, value) {
+  card.classList.remove("rarity-card-tier-4", "rarity-card-tier-5", "rarity-card-tier-6");
+  const tier = Number(value);
+  if (Number.isInteger(tier) && tier >= 4 && tier <= 6) {
+    card.classList.add("rarity-card-tier-" + tier);
+    card.dataset.rarityTier = String(tier);
+  } else {
+    delete card.dataset.rarityTier;
+  }
+}
+
 function openLinkDetails(link, trigger) {
   const panel = $("#link-detail-panel");
   const backdrop = $("#detail-backdrop");
@@ -324,6 +335,7 @@ function renderLinks() {
   items.forEach((link, index) => {
     const card = document.createElement("article");
     card.className = "link-card";
+    applyRarityCardStyle(card, link.rating);
     card.style.animationDelay = `${Math.min(index * 65, 260)}ms`;
 
     const anchor = document.createElement("a");
