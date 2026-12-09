@@ -706,6 +706,38 @@ $("#reset-settings").addEventListener("click", () => {
   loadSettings();
   showToast("Appearance reset");
 });
+
+/* Temporary, same-origin Site Studio preview messages. These settings are
+   memory-only and are never persisted by the public page. */
+const studioPreviewMode = new URLSearchParams(window.location.search).get("studioPreview") === "1";
+if (studioPreviewMode && window.parent !== window) {
+  window.addEventListener("message", event => {
+    if (event.origin !== window.location.origin || event.source !== window.parent) return;
+    const message = event.data;
+    if (!message || message.type !== "LV_STUDIO_PREVIEW" || !message.settings || typeof message.settings !== "object") return;
+    const settings = message.settings;
+    const allowed = (value, values, fallback) => values.includes(value) ? value : fallback;
+    const brand = String(settings["brand-name"] || "linkvault").slice(0,32);
+    const tagline = String(settings.tagline || "Everything, exactly where you need it.").slice(0,90);
+    $(".brand-name, .hero-brand > span:last-of-type").forEach(node => node.textContent = brand);
+    const footerBrand = $(".footer > span:nth-child(2)");
+    if (footerBrand) footerBrand.textContent = brand;
+    const brandLink = $(".brand");
+    if (brandLink) brandLink.setAttribute("aria-label", brand + " home");
+    const subtitle = $(".section-subtitle");
+    if (subtitle) subtitle.textContent = tagline;
+    applySetting("theme", allowed(settings.theme,["dark","light"],"dark"), false);
+    applySetting("accent", allowed(settings.accent,["violet","blue","mint","rose"],"violet"), false);
+    applySetting("card", allowed(settings["card-style"],["glass","solid","outline"],"glass"), false);
+    document.body.dataset.studioBackground = allowed(settings.background,["aurora","midnight","plain"],"aurora");
+    document.body.dataset.studioWidth = allowed(settings.width,["standard","wide","narrow"],"standard");
+    document.body.dataset.view = allowed(settings["layout-mode"],["grid","list","compact"],"grid");
+    $(".view-button").forEach(button => button.classList.toggle("active", button.dataset.view === document.body.dataset.view));
+    document.body.dataset.motion = settings.motion === false ? "none" : "aurora";
+    document.body.dataset.studioPreview = "true";
+  });
+}
+
 $("#footer-date").textContent = "EST. 2026";
 loadSettings();
 renderLinks();
