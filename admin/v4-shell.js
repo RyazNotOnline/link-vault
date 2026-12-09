@@ -27,6 +27,7 @@
       item.setAttribute("aria-current", active ? "page" : "false");
     });
     $("#current-section").textContent = labels[page] || "Overview";
+    document.dispatchEvent(new CustomEvent("lv:pagechange",{detail:{page}}));
     document.body.classList.remove("sidebar-open");
     $("#sidebar-toggle")?.setAttribute("aria-expanded","false");
     if (page === "add") {
