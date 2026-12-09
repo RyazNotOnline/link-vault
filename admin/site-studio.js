@@ -1,10 +1,10 @@
 (() => {
   const $ = (id) => document.getElementById(id);
-  const keys = ["brand-name","tagline","accent","background","card-style","layout-mode","motion"];
-  const defaults = {"brand-name":"linkvault",tagline:"A collection worth keeping.",accent:"violet",background:"aurora","card-style":"glass","layout-mode":"grid",motion:true};
+  const keys = ["brand-name","tagline","accent","theme","background","card-style","layout-mode","width","motion"];
+  const defaults = {"brand-name":"linkvault",tagline:"Everything, exactly where you need it.",accent:"violet",theme:"dark",background:"aurora","card-style":"glass","layout-mode":"grid",width:"standard",motion:true};
   const storageKey = "lv-site-studio-draft-v1";
-  const preview = $("studio-preview");
-  if (!preview) return;
+  const frame = $("studio-public-frame");
+  if (!frame) return;
   const state = {};
   function read() {
     try { return {...defaults,...JSON.parse(localStorage.getItem(storageKey)||"{}")}; }
@@ -13,22 +13,19 @@
   function collect() {
     keys.forEach(key => { const el=$("studio-"+key); state[key]=key==="motion"?el.checked:el.value; });
   }
-  function paint() {
-    $("studio-preview-brand").textContent=state["brand-name"]||"linkvault";
-    $("studio-preview-tagline").textContent=state.tagline||"A collection worth keeping.";
-    $("studio-preview-layout").textContent=(state["layout-mode"]||"grid").toUpperCase()+" VIEW";
-    preview.dataset.background=state.background;
-    preview.dataset.cardStyle=state["card-style"];
-    preview.dataset.accent=state.accent;
-    preview.dataset.layout=state["layout-mode"];
-    preview.dataset.motion=state.motion?"on":"off";
+  function sendPreview() {
+    if (!frame.contentWindow) return;
+    frame.contentWindow.postMessage({type:"LV_STUDIO_PREVIEW",settings:{...state}},window.location.origin);
   }
   function fill(value) {
     keys.forEach(key=>{const el=$("studio-"+key);if(key==="motion")el.checked=!!value[key];else el.value=value[key]??defaults[key];});
-    collect();paint();
+    collect();sendPreview();
   }
+  frame.addEventListener("load",sendPreview);
   fill(read());
-  keys.forEach(key=>$("studio-"+key).addEventListener("input",()=>{collect();paint();$("studio-draft-state").textContent="UNSAVED CHANGES";}));
+  keys.forEach(key=>$("studio-"+key).addEventListener("input",()=>{
+    collect();sendPreview();$("studio-draft-state").textContent="UNSAVED CHANGES";
+  }));
   $("studio-save").addEventListener("click",()=>{
     collect();
     try { localStorage.setItem(storageKey,JSON.stringify(state)); $("studio-draft-state").textContent="DRAFT SAVED · THIS DEVICE"; }
