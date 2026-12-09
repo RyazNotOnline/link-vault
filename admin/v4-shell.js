@@ -20,7 +20,7 @@
       window.LVAdminResetForm?.();
     } else if (page === "add" && !options.preserveForm) window.LVAdminResetForm?.();
     activePage = page;
-    $("[data-view]").forEach(view => view.classList.toggle("active", view.dataset.view === activePage));
+    $$("[data-view]").forEach(view => view.classList.toggle("active", view.dataset.view === activePage));
     $$(".nav-item[data-page]").forEach(item => {
       const active = item.dataset.page === page || (page === "add" && item.dataset.page === "links");
       item.classList.toggle("active", active);
@@ -37,7 +37,7 @@
   }
 
   window.LVAdminNavigate = navigate;
-  $("[data-page]").forEach(button => button.addEventListener("click", () => navigate(button.dataset.page)));
+  $$("[data-page]").forEach(button => button.addEventListener("click", () => navigate(button.dataset.page)));
   $$("[data-page-link]").forEach(button => button.addEventListener("click", () => navigate(button.dataset.pageLink)));
   $$("[data-command-page]").forEach(button => button.addEventListener("click", () => navigate(button.dataset.commandPage)));
 
